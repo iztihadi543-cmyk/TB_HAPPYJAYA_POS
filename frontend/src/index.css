@@ -1,0 +1,60 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: #F1F5F9;
+    color: #0F172A;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Hilangkan spinner kecil bawaan input number agar menggunakan tombol stepper besar */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  /* Kartu standar: Putih solid, border 1.5px #CBD5E1, radius 8px, tanpa bayangan tebal */
+  .hj-card {
+    @apply bg-surface border-1.5 border-line rounded-[8px];
+  }
+
+  /* Input teks & angka ramah lansia: tinggi 52px, font 18px, kontras tinggi */
+  .hj-input {
+    @apply w-full min-h-[50px] h-[52px] px-4 bg-surface border-1.5 border-line rounded-[8px] text-[18px] font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100 disabled:text-ink-muted;
+  }
+
+  /* Select dropdown ramah lansia */
+  .hj-select {
+    @apply w-full min-h-[50px] h-[52px] px-4 bg-surface border-1.5 border-line rounded-[8px] text-[17px] font-medium text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100;
+  }
+
+  /* Label form minimal 16px tebal */
+  .hj-label {
+    @apply block text-[16px] font-semibold text-ink mb-1.5;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

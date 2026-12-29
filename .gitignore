@@ -1,0 +1,15 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+dist-electron/
+release/
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
