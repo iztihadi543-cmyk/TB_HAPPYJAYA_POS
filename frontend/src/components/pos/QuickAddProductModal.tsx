@@ -143,7 +143,6 @@ export const QuickAddProductModal: React.FC<QuickAddProductModalProps> = ({
       isOpen={isOpen}
       onClose={isSubmitting ? () => {} : onClose}
       title="Tambah barang cepat"
-      subtitle="Buat barang dari kasir tanpa meninggalkan transaksi."
       maxWidthClass="max-w-[640px]"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -254,7 +253,7 @@ export const QuickAddProductModal: React.FC<QuickAddProductModalProps> = ({
                 e.target.value.trim() ? formatRibuanInput(e.target.value) : ''
               )
             }
-            placeholder="0 (kosongkan jika sama dengan harga eceran)"
+            placeholder="0"
             className="hj-input tabular-nums"
             disabled={isSubmitting}
           />
@@ -262,7 +261,7 @@ export const QuickAddProductModal: React.FC<QuickAddProductModalProps> = ({
 
         <ImageUploadBox
           buttonLabel="Unggah Foto"
-          helperText="Opsional · JPG atau PNG"
+          helperText="Opsional"
           selectedFile={fotoFile}
           onSelectFile={setFotoFile}
         />
@@ -272,14 +271,14 @@ export const QuickAddProductModal: React.FC<QuickAddProductModalProps> = ({
             type="checkbox"
             checked={addToCart}
             onChange={(e) => setAddToCart(e.target.checked)}
-            className="w-6 h-6 rounded-[6px] border-1.5 border-ink accent-primary cursor-pointer"
+            className="w-6 h-6 rounded-[6px] border border-ink accent-primary cursor-pointer"
             disabled={isSubmitting}
           />
-          <span className="text-[17px] font-bold text-ink">Masukkan ke keranjang</span>
+          <span className="text-sm font-semibold text-ink">Masukkan ke keranjang</span>
         </label>
 
         {errorMsg && (
-          <div className="bg-danger-soft border-1.5 border-danger rounded-[8px] px-4 py-3 text-[16px] font-semibold text-danger-ink">
+          <div className="bg-danger-soft border border-danger rounded-xl px-4 py-3 text-sm font-semibold text-danger-ink">
             {errorMsg}
           </div>
         )}

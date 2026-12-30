@@ -10,7 +10,7 @@ export type ButtonVariant =
   | 'outline-primary'
   | 'outline-danger';
 
-export type ButtonSize = 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -24,26 +24,27 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary text-white border-1.5 border-primary hover:bg-primary-hover active:bg-primary-hover',
+    'bg-primary text-white border border-primary hover:bg-primary-hover active:bg-primary-hover',
   success:
-    'bg-success text-white border-1.5 border-success hover:bg-success-hover active:bg-success-hover',
+    'bg-success text-white border border-success hover:bg-success-hover active:bg-success-hover',
   dark:
-    'bg-sidebar text-white border-1.5 border-sidebar hover:bg-slate-800 active:bg-slate-800',
+    'bg-sidebar text-white border border-sidebar hover:bg-slate-800 active:bg-slate-800',
   warning:
-    'bg-warning text-white border-1.5 border-warning hover:bg-warning-hover active:bg-warning-hover',
+    'bg-warning text-white border border-warning hover:bg-warning-hover active:bg-warning-hover',
   danger:
-    'bg-danger text-white border-1.5 border-danger hover:bg-danger-hover active:bg-danger-hover',
+    'bg-danger text-white border border-danger hover:bg-danger-hover active:bg-danger-hover',
   outline:
-    'bg-surface text-ink border-1.5 border-ink hover:bg-slate-100 active:bg-slate-200',
+    'bg-surface text-ink border border-slate-300 hover:bg-slate-100 active:bg-slate-200',
   'outline-primary':
-    'bg-surface text-primary border-1.5 border-primary hover:bg-primary-soft/50 active:bg-primary-soft',
+    'bg-surface text-primary border border-primary hover:bg-primary-soft/50 active:bg-primary-soft',
   'outline-danger':
-    'bg-surface text-danger border-1.5 border-danger hover:bg-danger-soft/60 active:bg-danger-soft',
+    'bg-surface text-danger border border-danger hover:bg-danger-soft/60 active:bg-danger-soft',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  md: 'min-h-[48px] h-[50px] px-5 text-[17px]',
-  lg: 'min-h-[54px] h-[56px] px-6 text-[18px]',
+  sm: 'min-h-[34px] h-9 px-3 text-[13px]',
+  md: 'min-h-[40px] h-10 px-4 text-sm',
+  lg: 'min-h-[44px] h-[44px] px-5 text-[15px]',
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -66,11 +67,11 @@ export const Button: React.FC<ButtonProps> = ({
       type={type}
       disabled={isDisabled}
       className={[
-        'inline-flex items-center justify-center gap-2.5 rounded-[8px] font-bold transition-colors select-none',
-        'focus:outline-none focus:ring-2 focus:ring-primary/30',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors select-none whitespace-nowrap',
+        'focus:outline-none focus:ring-2 focus:ring-primary/25',
         sizeClasses[size],
         isDisabled
-          ? 'bg-slate-200 text-slate-500 border-1.5 border-slate-300 cursor-not-allowed'
+          ? 'bg-slate-200 text-slate-500 border border-slate-300 cursor-not-allowed'
           : variantClasses[variant],
         fullWidth ? 'w-full' : '',
         className,

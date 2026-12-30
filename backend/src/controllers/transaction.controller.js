@@ -933,8 +933,6 @@ async function voidTransaction(req, res) {
 }
 
 module.exports = {
-  formatTransaction,
-  buildTransactionListWhere,
   createTransaction,
   listTransactions,
   getTransactionDetail,

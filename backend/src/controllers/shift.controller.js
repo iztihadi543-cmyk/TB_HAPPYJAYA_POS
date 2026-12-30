@@ -8,6 +8,7 @@ const {
   toDecStr,
 } = require('../lib/validators');
 const { toUploadUrl } = require('../middlewares/upload.middleware');
+const { resolvePeriodRange } = require('../lib/date-code');
 
 const openShiftSchema = z
   .object({
@@ -273,7 +274,18 @@ async function listShifts(req, res) {
   if (status === 'BUKA' || status === 'TUTUP') {
     where.status = status;
   }
-  if (year && !Number.isNaN(year)) {
+  if (
+    req.query.start_date ||
+    req.query.end_date ||
+    req.query.date ||
+    req.query.period
+  ) {
+    const { start, end } = resolvePeriodRange(req.query);
+    where.waktuBuka = {
+      gte: start,
+      lte: end,
+    };
+  } else if (year && !Number.isNaN(year)) {
     const startMonth = month && month >= 1 && month <= 12 ? month - 1 : 0;
     const endMonth = month && month >= 1 && month <= 12 ? month : 12;
     where.waktuBuka = {

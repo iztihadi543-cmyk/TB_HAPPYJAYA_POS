@@ -23,7 +23,6 @@ async function main() {
 
   // 2. Buat kategori dasar toko bangunan
   const kategoriAwal = [
-    'Bahan Pokok (Semen & Pasir)',
     'Cat & Pelapis',
     'Pipa & Aksesoris PVC',
     'Keramik & Granit',

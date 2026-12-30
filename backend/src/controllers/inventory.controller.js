@@ -244,7 +244,6 @@ async function listStockAlerts(req, res) {
     where.OR = [
       { nama: { contains: search } },
       { merek: { contains: search } },
-      { lokasiRak: { contains: search } },
     ];
   }
 
@@ -344,7 +343,8 @@ async function listStockMovements(req, res) {
     req.query.year ||
     req.query.start_date ||
     req.query.end_date ||
-    req.query.date
+    req.query.date ||
+    req.query.period
   ) {
     const { start, end } = resolvePeriodRange(req.query);
     where.createdAt = { gte: start, lte: end };
@@ -699,7 +699,8 @@ async function listProductReturns(req, res) {
     req.query.year ||
     req.query.start_date ||
     req.query.end_date ||
-    req.query.date
+    req.query.date ||
+    req.query.period
   ) {
     const { start, end } = resolvePeriodRange(req.query);
     where.createdAt = { gte: start, lte: end };

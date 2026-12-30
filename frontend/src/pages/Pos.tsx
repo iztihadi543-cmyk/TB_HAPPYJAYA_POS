@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Package, Search } from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
 import {
   printThermalReceipt,
@@ -122,7 +122,7 @@ const CartQtyInput: React.FC<CartQtyInputProps> = ({
           (e.target as HTMLInputElement).blur();
         }
       }}
-      className="w-[74px] h-[48px] px-2 bg-surface border-1.5 border-line rounded-[8px] text-center text-[18px] font-bold text-ink tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+      className="w-14 h-9 px-1.5 bg-surface border border-line rounded-lg text-center text-sm font-semibold text-ink tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
     />
   );
 };
@@ -153,6 +153,7 @@ export const Pos: React.FC = () => {
     setItemQty,
     changeItemUnit,
     removeItem,
+    removeProduct,
     setTipePembeli,
     toggleTipePembeli,
     setDiskon,
@@ -236,6 +237,11 @@ export const Pos: React.FC = () => {
     [cartItems, tipePembeli, diskon]
   );
 
+  const selectedProductIds = useMemo(
+    () => new Set(cartItems.map((it) => it.product.id)),
+    [cartItems]
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return products.filter((p) => {
@@ -246,8 +252,7 @@ export const Pos: React.FC = () => {
       if (!q) return true;
       return (
         p.nama.toLowerCase().includes(q) ||
-        (p.merek && p.merek.toLowerCase().includes(q)) ||
-        (p.lokasi_rak && p.lokasi_rak.toLowerCase().includes(q))
+        (p.merek && p.merek.toLowerCase().includes(q))
       );
     });
   }, [products, selectedCategoryId, searchQuery]);
@@ -317,22 +322,18 @@ export const Pos: React.FC = () => {
     handleOpenPayModal,
   ]);
 
-  const handleAddProductCard = (product: Product) => {
+  const handleToggleProductCard = (product: Product) => {
+    if (selectedProductIds.has(product.id)) {
+      removeProduct(product.id);
+      return;
+    }
+
     if (product.stok_saat_ini <= 0) {
       setPosWarning(`Stok "${product.nama}" sedang habis.`);
       return;
     }
 
-    const usedBase = cartSummary.totalBaseByProduct.get(product.id) || 0;
-    const remainingBase = Number((product.stok_saat_ini - usedBase).toFixed(3));
-    if (remainingBase <= 0) {
-      setPosWarning(
-        ` Seluruh stok "${product.nama}" (${formatQtyUnit(product.stok_saat_ini, product.satuan_dasar)}) sudah berada di nota belanja.`
-      );
-      return;
-    }
-
-    const stepToAdd = remainingBase >= 1 ? 1 : remainingBase;
+    const stepToAdd = product.stok_saat_ini >= 1 ? 1 : product.stok_saat_ini;
     addProduct(product, stepToAdd, product.satuan_dasar);
   };
 
@@ -489,11 +490,11 @@ export const Pos: React.FC = () => {
   return (
     <div className="h-screen flex flex-col bg-canvas overflow-hidden">
       {/* Header Atas Kasir */}
-      <header className="h-[72px] shrink-0 bg-surface border-b-1.5 border-line px-7 flex items-center justify-between gap-4">
-        <h1 className="text-[26px] font-extrabold text-ink tracking-tight">Kasir</h1>
+      <header className="h-[56px] shrink-0 bg-surface border-b border-line px-5 flex items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold text-ink tracking-tight">Kasir</h1>
 
-        <div className="flex items-center gap-4">
-          <span className="text-[16px] font-medium text-ink-muted">
+        <div className="flex items-center gap-3">
+          <span className="text-[13px] font-medium text-ink-muted">
             {formatTanggalIndo(new Date(), { withDayName: true })}
           </span>
           {activeShift ? (
@@ -504,6 +505,7 @@ export const Pos: React.FC = () => {
             <Button
               type="button"
               variant="warning"
+              size="sm"
               onClick={() => {
                 setShiftModalError(null);
                 setIsOpenShiftModalOpen(true);
@@ -515,23 +517,23 @@ export const Pos: React.FC = () => {
         </div>
       </header>
 
-      {/* Area Utama 2 Panel: Katalog 3 Kolom (Kiri) + Nota Belanja (Kanan) */}
+      {/* Area Utama 2 Panel: Katalog Grid (Kiri) + Nota Belanja (Kanan) */}
       <div className="flex-1 flex min-h-0">
-        {/* PANEL KIRI: PENCARIAN, KATEGORI, & KATALOG 3 KOLOM */}
-        <section className="flex-1 min-w-0 p-6 overflow-y-auto space-y-4">
+        {/* PANEL KIRI: PENCARIAN, KATEGORI, & KATALOG */}
+        <section className="flex-1 min-w-0 p-4 overflow-y-auto space-y-3.5">
           {/* Baris Cari Barang (F2) + Tombol + Barang Baru */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="relative flex-1">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ketik nama barang di sini..."
-                className="w-full h-[52px] pl-4 pr-12 bg-surface border-1.5 border-line rounded-[8px] text-[18px] font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                placeholder="Ketik nama barang di sini... (F2)"
+                className="w-full h-10 pl-3.5 pr-10 bg-surface border border-line rounded-lg text-sm font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
               <Search
-                className="w-5 h-5 text-ink-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
             </div>
@@ -540,19 +542,19 @@ export const Pos: React.FC = () => {
               type="button"
               variant="dark"
               onClick={() => setIsQuickAddOpen(true)}
-              className="h-[52px] shrink-0"
+              className="h-10 shrink-0"
             >
               + Barang Baru
             </Button>
           </div>
 
           {/* Filter Kategori Pill */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setSelectedCategoryId('ALL')}
               className={[
-                'h-[46px] px-4 rounded-[8px] border-1.5 text-[16px] font-bold transition-colors',
+                'h-9 px-3.5 rounded-lg border text-[13px] font-semibold transition-colors',
                 selectedCategoryId === 'ALL'
                   ? 'bg-primary text-white border-primary'
                   : 'bg-surface text-ink border-line hover:border-primary',
@@ -569,7 +571,7 @@ export const Pos: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
                   className={[
-                    'h-[46px] px-4 rounded-[8px] border-1.5 text-[16px] font-bold transition-colors',
+                    'h-9 px-3.5 rounded-lg border text-[13px] font-semibold transition-colors',
                     isSelected
                       ? 'bg-primary text-white border-primary'
                       : 'bg-surface text-ink border-line hover:border-primary',
@@ -609,12 +611,9 @@ export const Pos: React.FC = () => {
             <div className="bg-surface border-1.5 border-line rounded-[8px] p-8 text-center space-y-3">
               <div className="text-[18px] font-bold text-ink">
                 {products.length === 0
-                  ? 'Belum ada barang di katalog.'
-                  : 'Barang yang dicari tidak ditemukan.'}
+                  ? 'Belum ada barang.'
+                  : 'Barang tidak ditemukan.'}
               </div>
-              <p className="text-[16px] text-ink-muted">
-                Tekan tombol <strong>+ Barang Baru</strong> untuk menambahkan barang langsung dari kasir.
-              </p>
               <div>
                 <Button variant="primary" onClick={() => setIsQuickAddOpen(true)}>
                   + Tambah Barang Cepat
@@ -622,11 +621,12 @@ export const Pos: React.FC = () => {
               </div>
             </div>
           ) : (
-            /* GRID 3 KOLOM BESAR DENGAN FOTO PRODUK */
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            /* GRID RESPONSIF SERAGAM: 3 kolom, xl: 4 kolom */
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 items-stretch">
               {filteredProducts.map((product) => {
                 const fotoSrc = resolveUploadUrl(product.foto_url);
                 const isOutOfStock = product.stok_saat_ini <= 0;
+                const isSelected = selectedProductIds.has(product.id);
                 const displayPrice =
                   tipePembeli === 'RESELLER'
                     ? product.harga_reseller
@@ -636,54 +636,55 @@ export const Pos: React.FC = () => {
                   <button
                     key={product.id}
                     type="button"
-                    onClick={() => handleAddProductCard(product)}
-                    disabled={isOutOfStock}
+                    onClick={() => handleToggleProductCard(product)}
+                    disabled={isOutOfStock && !isSelected}
                     className={[
-                      'bg-surface border-1.5 rounded-[8px] p-3.5 text-left flex flex-col justify-between transition-colors',
-                      isOutOfStock
-                        ? 'border-line opacity-60 cursor-not-allowed'
-                        : 'border-line hover:border-primary active:bg-slate-50 cursor-pointer',
+                      'h-full rounded-xl p-3 text-left flex flex-col shadow-sm transition-colors',
+                      isSelected
+                        ? 'bg-primary-soft/35 border-2 border-primary ring-2 ring-primary/20 cursor-pointer'
+                        : isOutOfStock
+                          ? 'bg-surface border border-line opacity-60 cursor-not-allowed'
+                          : 'bg-surface border border-line hover:border-primary active:bg-slate-50 cursor-pointer',
                     ].join(' ')}
                   >
-                    <div>
-                      <div className="w-full h-[126px] rounded-[6px] bg-slate-200 overflow-hidden flex items-center justify-center mb-3">
-                        {fotoSrc ? (
-                          <img
-                            src={fotoSrc}
-                            alt={product.nama}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-[16px] font-medium text-slate-600">
-                            Foto produk
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="text-[18px] font-extrabold text-ink leading-snug line-clamp-2 min-h-[48px]">
-                        {product.nama}
-                      </div>
+                    <div className="relative h-28 w-full rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center mb-2.5 shrink-0">
+                      {fotoSrc ? (
+                        <img
+                          src={fotoSrc}
+                          alt={product.nama}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Package className="w-8 h-8 text-slate-400" aria-hidden="true" />
+                      )}
+                      {isSelected && (
+                        <span className="absolute top-1.5 right-1.5 bg-primary text-white text-xs font-semibold px-2 py-0.5 rounded-md shadow-sm">
+                          Dipilih
+                        </span>
+                      )}
                     </div>
 
-                    <div className="mt-2">
-                      <div
-                        className={[
-                          'text-[16px] font-medium tabular-nums',
-                          isOutOfStock
-                            ? 'text-danger font-bold'
-                            : product.status_stok === 'HAMPIR_HABIS'
-                              ? 'text-warning font-semibold'
-                              : 'text-ink-muted',
-                        ].join(' ')}
-                      >
-                        {isOutOfStock
-                          ? `Stok habis (0 ${product.satuan_dasar})`
-                          : `Stok: ${formatQtyUnit(product.stok_saat_ini, product.satuan_dasar)}`}
-                      </div>
+                    <div className="text-sm font-semibold text-ink leading-snug line-clamp-2 min-h-[2.5rem]">
+                      {product.nama}
+                    </div>
 
-                      <div className="mt-1 text-[20px] font-extrabold text-primary tabular-nums">
-                        {formatCatalogPrice(displayPrice, product.satuan_dasar)}
-                      </div>
+                    <div
+                      className={[
+                        'mt-1.5 text-xs font-medium tabular-nums',
+                        isOutOfStock
+                          ? 'text-danger font-semibold'
+                          : product.status_stok === 'HAMPIR_HABIS'
+                            ? 'text-warning font-semibold'
+                            : 'text-ink-muted',
+                      ].join(' ')}
+                    >
+                      {isOutOfStock
+                        ? `Habis · 0 ${product.satuan_dasar}`
+                        : `Stok: ${formatQtyUnit(product.stok_saat_ini, product.satuan_dasar)}`}
+                    </div>
+
+                    <div className="mt-auto pt-2 border-t border-slate-100 text-[15px] font-bold text-primary tabular-nums">
+                      {formatCatalogPrice(displayPrice, product.satuan_dasar)}
                     </div>
                   </button>
                 );
@@ -693,17 +694,17 @@ export const Pos: React.FC = () => {
         </section>
 
         {/* PANEL KANAN: NOTA BELANJA */}
-        <aside className="w-[430px] 2xl:w-[465px] shrink-0 bg-surface border-l-1.5 border-line p-6 flex flex-col justify-between">
+        <aside className="w-[380px] xl:w-[410px] shrink-0 bg-surface border-l border-line p-4 flex flex-col justify-between">
           <div className="flex-1 flex flex-col min-h-0">
-            <h2 className="text-[22px] font-extrabold text-ink mb-3.5">Nota belanja</h2>
+            <h2 className="text-base font-semibold text-ink mb-2.5">Nota Belanja</h2>
 
             {/* Toggle Harga Eceran / Harga Reseller (F4) */}
-            <div className="grid grid-cols-2 gap-2.5 shrink-0">
+            <div className="grid grid-cols-2 gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setTipePembeli('ECERAN')}
                 className={[
-                  'h-[50px] rounded-[8px] border-1.5 text-[17px] font-bold transition-colors',
+                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
                   tipePembeli === 'ECERAN'
                     ? 'bg-primary text-white border-primary'
                     : 'bg-surface text-ink border-line hover:bg-slate-50',
@@ -715,7 +716,7 @@ export const Pos: React.FC = () => {
                 type="button"
                 onClick={() => setTipePembeli('RESELLER')}
                 className={[
-                  'h-[50px] rounded-[8px] border-1.5 text-[17px] font-bold transition-colors',
+                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
                   tipePembeli === 'RESELLER'
                     ? 'bg-primary text-white border-primary'
                     : 'bg-surface text-ink border-line hover:bg-slate-50',
@@ -726,19 +727,12 @@ export const Pos: React.FC = () => {
             </div>
 
             {/* Daftar Item di Keranjang */}
-            <div className="flex-1 overflow-y-auto divide-y divide-slate-200 my-4 pr-1">
+            <div className="flex-1 overflow-y-auto divide-y divide-slate-200 my-3 pr-1">
               {cartSummary.lines.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center px-4 py-10">
-                  <div className="text-[18px] font-bold text-ink-secondary">
+                <div className="h-full flex flex-col items-center justify-center text-center px-4 py-8">
+                  <div className="text-sm font-semibold text-ink-secondary">
                     Nota belanja masih kosong
                   </div>
-                  <p className="mt-1 text-[16px] text-ink-muted">
-                    Klik kartu barang di sebelah kiri untuk menambahkan ke nota.
-                  </p>
-                  <p className="mt-3 text-[16px] text-ink-muted">
-                    Pintasan: <strong>F2</strong> Cari · <strong>F4</strong> Eceran/Reseller ·{' '}
-                    <strong>F8</strong> Bayar
-                  </p>
                 </div>
               ) : (
                 cartSummary.lines.map((line) => {
@@ -767,15 +761,15 @@ export const Pos: React.FC = () => {
                     (line.product.min_qty_reseller ?? 0) > 0;
 
                   return (
-                    <div key={line.key} className="py-3.5 first:pt-1 space-y-2.5">
-                      <div className="flex items-start justify-between gap-3">
+                    <div key={line.key} className="py-2.5 first:pt-1 space-y-2">
+                      <div className="flex items-start justify-between gap-2.5">
                         <div className="min-w-0">
-                          <div className="text-[17px] font-bold text-ink leading-snug">
+                          <div className="text-sm font-semibold text-ink leading-snug">
                             {line.product.nama}
                           </div>
                           {showMinResellerHint && (
-                            <div className="text-[16px] font-medium text-warning">
-                              Min. harga reseller:{' '}
+                            <div className="text-xs font-medium text-warning">
+                              Min. reseller:{' '}
                               {formatQtyUnit(
                                 line.product.min_qty_reseller,
                                 line.product.satuan_dasar
@@ -787,20 +781,20 @@ export const Pos: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => removeItem(line.key)}
-                          className="text-[16px] font-bold text-danger hover:underline shrink-0 py-0.5"
+                          className="text-xs font-semibold text-danger hover:underline shrink-0 py-0.5"
                         >
                           Hapus
                         </button>
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                           {/* Stepper Kiri: Minus (−) */}
                           <button
                             type="button"
                             onClick={() => decrementItem(line.key, 1)}
                             aria-label={`Kurangi ${line.product.nama}`}
-                            className="w-[48px] h-[48px] rounded-[8px] border-1.5 border-line bg-surface hover:bg-slate-100 active:bg-slate-200 text-[22px] font-bold text-ink flex items-center justify-center select-none"
+                            className="w-9 h-9 rounded-lg border border-line bg-surface hover:bg-slate-100 active:bg-slate-200 text-base font-bold text-ink flex items-center justify-center select-none"
                           >
                             −
                           </button>
@@ -820,7 +814,7 @@ export const Pos: React.FC = () => {
                             type="button"
                             onClick={() => handleIncrementLine(line.key)}
                             aria-label={`Tambah ${line.product.nama}`}
-                            className="w-[48px] h-[48px] rounded-[8px] border-1.5 border-line bg-surface hover:bg-slate-100 active:bg-slate-200 text-[22px] font-bold text-ink flex items-center justify-center select-none"
+                            className="w-9 h-9 rounded-lg border border-line bg-surface hover:bg-slate-100 active:bg-slate-200 text-base font-bold text-ink flex items-center justify-center select-none"
                           >
                             +
                           </button>
@@ -830,7 +824,7 @@ export const Pos: React.FC = () => {
                             value={line.nama_satuan}
                             onChange={(e) => handleUnitChange(line.key, e.target.value)}
                             aria-label={`Satuan ${line.product.nama}`}
-                            className="h-[48px] px-2.5 rounded-[8px] border-1.5 border-line bg-surface text-[16px] font-bold text-ink focus:outline-none focus:border-primary"
+                            className="h-9 px-2 rounded-lg border border-line bg-surface text-xs font-semibold text-ink focus:outline-none focus:border-primary"
                           >
                             {unitOptions.map((uName) => (
                               <option key={uName} value={uName}>
@@ -840,7 +834,7 @@ export const Pos: React.FC = () => {
                           </select>
                         </div>
 
-                        <div className="text-[19px] font-extrabold text-ink tabular-nums text-right shrink-0">
+                        <div className="text-sm font-bold text-ink tabular-nums text-right shrink-0">
                           {formatRupiah(line.subtotal)}
                         </div>
                       </div>
@@ -852,15 +846,15 @@ export const Pos: React.FC = () => {
           </div>
 
           {/* Ringkasan Subtotal, Diskon (Rp), Total Bayar, Kurir & Tombol Bayar */}
-          <div className="border-t-1.5 border-line pt-4 space-y-3 shrink-0">
-            <div className="flex items-center justify-between text-[17px]">
+          <div className="border-t border-line pt-3 space-y-2.5 shrink-0">
+            <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-ink-muted">Subtotal</span>
-              <span className="font-bold text-ink tabular-nums">
+              <span className="font-semibold text-ink tabular-nums">
                 {formatRupiah(cartSummary.subtotal)}
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 text-[17px]">
+            <div className="flex items-center justify-between gap-3 text-sm">
               <label htmlFor="pos-diskon-input" className="font-medium text-ink-muted">
                 Diskon (Rp)
               </label>
@@ -883,39 +877,39 @@ export const Pos: React.FC = () => {
                 }}
                 placeholder="0"
                 disabled={cartSummary.lines.length === 0}
-                className="w-[150px] h-[48px] px-3 bg-surface border-1.5 border-line rounded-[8px] text-right text-[18px] font-bold text-ink tabular-nums focus:outline-none focus:border-primary disabled:bg-slate-100"
+                className="w-[132px] h-9 px-2.5 bg-surface border border-line rounded-lg text-right text-sm font-semibold text-ink tabular-nums focus:outline-none focus:border-primary disabled:bg-slate-100"
               />
             </div>
 
             <div className="flex items-baseline justify-between gap-3 pt-1">
-              <span className="text-[20px] font-extrabold text-ink tracking-tight">
+              <span className="text-sm font-bold text-ink tracking-tight">
                 TOTAL BAYAR
               </span>
-              <span className="text-[32px] leading-none font-extrabold text-ink tabular-nums">
+              <span className="text-2xl leading-none font-bold text-ink tabular-nums">
                 {formatRupiah(cartSummary.totalBayar)}
               </span>
             </div>
 
-            <label className="flex items-center gap-3 cursor-pointer select-none py-1">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none py-0.5">
               <input
                 type="checkbox"
                 checked={perluDiantar}
                 onChange={(e) => setPerluDiantar(e.target.checked)}
-                className="w-6 h-6 rounded-[6px] border-1.5 border-ink accent-primary cursor-pointer"
+                className="w-4 h-4 rounded border border-ink accent-primary cursor-pointer"
               />
-              <span className="text-[17px] font-bold text-ink">
+              <span className="text-sm font-medium text-ink">
                 Barang Diantar Kurir Toko
               </span>
             </label>
 
             {perluDiantar && (
-              <div className="bg-canvas border-1.5 border-line rounded-[8px] p-3 space-y-2.5">
+              <div className="bg-canvas border border-line rounded-lg p-2.5 space-y-2">
                 <input
                   type="text"
                   value={alamatKirim}
                   onChange={(e) => setDeliveryFields({ alamatKirim: e.target.value })}
                   placeholder="Alamat tujuan pengiriman (opsional)"
-                  className="w-full h-[48px] px-3 bg-surface border-1.5 border-line rounded-[8px] text-[16px] font-medium text-ink focus:outline-none focus:border-primary"
+                  className="w-full h-9 px-2.5 bg-surface border border-line rounded-lg text-sm font-medium text-ink focus:outline-none focus:border-primary"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -923,14 +917,14 @@ export const Pos: React.FC = () => {
                     value={noHpPenerima}
                     onChange={(e) => setDeliveryFields({ noHpPenerima: e.target.value })}
                     placeholder="No. HP penerima"
-                    className="w-full h-[48px] px-3 bg-surface border-1.5 border-line rounded-[8px] text-[16px] font-medium text-ink focus:outline-none focus:border-primary"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded-lg text-sm font-medium text-ink focus:outline-none focus:border-primary"
                   />
                   <input
                     type="text"
                     value={namaKurir}
                     onChange={(e) => setDeliveryFields({ namaKurir: e.target.value })}
                     placeholder="Nama kurir (opsional)"
-                    className="w-full h-[48px] px-3 bg-surface border-1.5 border-line rounded-[8px] text-[16px] font-medium text-ink focus:outline-none focus:border-primary"
+                    className="w-full h-9 px-2.5 bg-surface border border-line rounded-lg text-sm font-medium text-ink focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -943,9 +937,9 @@ export const Pos: React.FC = () => {
               fullWidth
               disabled={cartSummary.lines.length === 0}
               onClick={handleOpenPayModal}
-              className="text-[19px] tracking-wide"
+              className="h-[46px] text-[15px] tracking-wide"
             >
-              BAYAR & CETAK NOTA
+              BAYAR &amp; CETAK NOTA
             </Button>
           </div>
         </aside>
@@ -985,7 +979,6 @@ export const Pos: React.FC = () => {
         isOpen={isOpenShiftModalOpen}
         onClose={isOpeningShift ? () => {} : () => setIsOpenShiftModalOpen(false)}
         title="Buka shift kasir"
-        subtitle="Masukkan uang tunai awal di laci sebelum mulai transaksi."
         maxWidthClass="max-w-[500px]"
       >
         <form onSubmit={handleOpenShiftSubmit} className="space-y-5">

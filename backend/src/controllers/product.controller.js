@@ -538,7 +538,6 @@ async function buildProductFilterWhere(query) {
     where.OR = [
       { nama: { contains: search } },
       { merek: { contains: search } },
-      { lokasiRak: { contains: search } },
     ];
   }
 
@@ -1113,26 +1112,26 @@ async function exportProductsCsv(req, res) {
   });
 
   const headers = [
+    'No',
     'Nama Barang',
     'Kategori',
     'Merek',
-    'Lokasi Rak',
     'Satuan Dasar',
     'Stok Saat Ini',
     'Stok Minimum',
-    'Harga Eceran',
-    'Harga Reseller',
+    'Harga Eceran (Rp)',
+    'Harga Reseller (Rp)',
     'Min Qty Reseller',
   ];
 
   const lines = [headers.map((h) => escapeCsvCell(h, delimiter)).join(delimiter)];
 
-  for (const p of products) {
+  products.forEach((p, idx) => {
     const row = [
+      idx + 1,
       p.nama,
       p.category ? p.category.nama : '',
       p.merek ?? '',
-      p.lokasiRak ?? '',
       p.satuanDasar,
       toNum(p.stokSaatIni),
       toNum(p.stokMinimum),
@@ -1141,7 +1140,7 @@ async function exportProductsCsv(req, res) {
       p.minQtyReseller !== null ? toNum(p.minQtyReseller) : '',
     ];
     lines.push(row.map((cell) => escapeCsvCell(cell, delimiter)).join(delimiter));
-  }
+  });
 
   const csvBody = `\uFEFF${lines.join('\r\n')}`;
   const dateStr = formatLocalDate(new Date());

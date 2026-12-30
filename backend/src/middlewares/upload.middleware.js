@@ -106,9 +106,7 @@ function singleFlexible(uploader, fieldNames = ['foto', 'bukti']) {
 
 module.exports = {
   UPLOADS_ROOT,
-  MAX_FILE_SIZE_BYTES,
   ensureUploadDirectories,
-  createImageUploader,
   uploadProductPhoto: createImageUploader('products'),
   uploadPaymentProof: createImageUploader('payments'),
   uploadPoNote: createImageUploader('po'),

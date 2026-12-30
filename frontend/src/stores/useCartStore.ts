@@ -22,23 +22,21 @@ interface CartState {
   tipePembeli: PriceType;
   diskon: number;
   perluDiantar: boolean;
-  customerId: number | null;
   alamatKirim: string;
   noHpPenerima: string;
   namaKurir: string;
 
   addProduct: (product: Product, qty?: number, namaSatuan?: string) => void;
-  updateProductSnapshot: (product: Product) => void;
   incrementItem: (key: string, step?: number) => void;
   decrementItem: (key: string, step?: number) => void;
   setItemQty: (key: string, qty: number) => void;
   changeItemUnit: (key: string, newUnitName: string) => void;
   removeItem: (key: string) => void;
+  removeProduct: (productId: number) => void;
   setTipePembeli: (tipe: PriceType) => void;
   toggleTipePembeli: () => void;
   setDiskon: (nominal: number) => void;
   setPerluDiantar: (val: boolean) => void;
-  setCustomerId: (customerId: number | null) => void;
   setDeliveryFields: (fields: {
     alamatKirim?: string;
     noHpPenerima?: string;
@@ -168,7 +166,6 @@ export const useCartStore = create<CartState>((set) => ({
   tipePembeli: 'ECERAN',
   diskon: 0,
   perluDiantar: false,
-  customerId: null,
   alamatKirim: '',
   noHpPenerima: '',
   namaKurir: '',
@@ -205,13 +202,6 @@ export const useCartStore = create<CartState>((set) => ({
         ],
       };
     }),
-
-  updateProductSnapshot: (product) =>
-    set((state) => ({
-      items: state.items.map((it) =>
-        it.product.id === product.id ? { ...it, product } : it
-      ),
-    })),
 
   // Aturan Wajib: Stepper kanan (+) selalu menambah kuantitas
   incrementItem: (key, step = 1) =>
@@ -292,6 +282,11 @@ export const useCartStore = create<CartState>((set) => ({
       items: state.items.filter((it) => it.key !== key),
     })),
 
+  removeProduct: (productId) =>
+    set((state) => ({
+      items: state.items.filter((it) => it.product.id !== productId),
+    })),
+
   setTipePembeli: (tipe) => set({ tipePembeli: tipe }),
 
   toggleTipePembeli: () =>
@@ -306,8 +301,6 @@ export const useCartStore = create<CartState>((set) => ({
 
   setPerluDiantar: (val) => set({ perluDiantar: val }),
 
-  setCustomerId: (customerId) => set({ customerId }),
-
   setDeliveryFields: (fields) =>
     set((state) => ({
       alamatKirim: fields.alamatKirim ?? state.alamatKirim,
@@ -320,7 +313,6 @@ export const useCartStore = create<CartState>((set) => ({
       items: [],
       diskon: 0,
       perluDiantar: false,
-      customerId: null,
       alamatKirim: '',
       noHpPenerima: '',
       namaKurir: '',

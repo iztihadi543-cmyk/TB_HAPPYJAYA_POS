@@ -1,4 +1,3 @@
-const { z } = require('zod');
 const { AppError } = require('./errors');
 
 /**
@@ -21,58 +20,6 @@ function normalizeNullableNumericInput(val) {
   if (typeof val === 'string' && val.trim() === '') return null;
   return normalizeNumericInput(val);
 }
-
-const zDecimal = (fieldLabel, { min = 0 } = {}) =>
-  z.preprocess(
-    normalizeNumericInput,
-    z
-      .number({
-        message: `${fieldLabel} wajib diisi berupa angka yang valid.`,
-      })
-      .finite(`${fieldLabel} harus berupa angka yang valid.`)
-      .min(min, `${fieldLabel} minimal ${min}.`)
-  );
-
-const zOptionalDecimal = (fieldLabel, { min = 0, defaultValue } = {}) => {
-  let schema = z.preprocess(
-    normalizeNumericInput,
-    z
-      .number({
-        message: `${fieldLabel} harus berupa angka yang valid.`,
-      })
-      .finite(`${fieldLabel} harus berupa angka yang valid.`)
-      .min(min, `${fieldLabel} minimal ${min}.`)
-      .optional()
-  );
-  if (defaultValue !== undefined) {
-    schema = schema.transform((v) => (v === undefined ? defaultValue : v));
-  }
-  return schema;
-};
-
-const zNullableDecimal = (fieldLabel, { min = 0 } = {}) =>
-  z.preprocess(
-    normalizeNullableNumericInput,
-    z
-      .number({
-        message: `${fieldLabel} harus berupa angka yang valid.`,
-      })
-      .finite(`${fieldLabel} harus berupa angka yang valid.`)
-      .min(min, `${fieldLabel} minimal ${min}.`)
-      .nullable()
-      .optional()
-  );
-
-const zPositiveInt = (fieldLabel) =>
-  z.preprocess(
-    normalizeNumericInput,
-    z
-      .number({
-        message: `${fieldLabel} wajib berupa angka bulat.`,
-      })
-      .int(`${fieldLabel} harus berupa angka bulat.`)
-      .positive(`${fieldLabel} tidak valid.`)
-  );
 
 /**
  * Parsing parameter ID dari URL (:id).
@@ -130,10 +77,6 @@ function formatLocalDate(date = new Date()) {
 module.exports = {
   normalizeNumericInput,
   normalizeNullableNumericInput,
-  zDecimal,
-  zOptionalDecimal,
-  zNullableDecimal,
-  zPositiveInt,
   parseIdParam,
   toNum,
   toDecStr,

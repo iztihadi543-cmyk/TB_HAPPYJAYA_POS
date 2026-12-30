@@ -16,7 +16,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   title,
   subtitle,
   titleClassName = 'text-ink',
-  maxWidthClass = 'max-w-[600px]',
+  maxWidthClass = 'max-w-[560px]',
   children,
 }) => {
   useEffect(() => {
@@ -34,19 +34,19 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidthClass} bg-surface border-1.5 border-line rounded-[8px] p-6 my-auto`}
+        className={`w-full ${maxWidthClass} bg-surface border border-line rounded-xl p-5 shadow-lg my-auto`}
       >
-        <div className="mb-5">
-          <h2 className={`text-[24px] font-extrabold leading-tight ${titleClassName}`}>
+        <div className="mb-4">
+          <h2 className={`text-base font-semibold leading-snug ${titleClassName}`}>
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-1 text-[16px] text-ink-muted font-medium">{subtitle}</p>
+            <p className="mt-0.5 text-[13px] text-ink-muted font-medium">{subtitle}</p>
           )}
         </div>
         {children}

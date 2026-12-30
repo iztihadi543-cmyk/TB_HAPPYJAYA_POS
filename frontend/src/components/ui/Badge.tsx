@@ -13,7 +13,7 @@ const badgeStyles: Record<BadgeVariant, string> = {
   warning: 'bg-warning text-white',
   danger: 'bg-danger text-white',
   primary: 'bg-primary text-white',
-  neutral: 'bg-slate-700 text-white',
+  neutral: 'bg-slate-600 text-white',
 };
 
 export const Badge: React.FC<BadgeProps> = ({
@@ -24,7 +24,7 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={[
-        'inline-flex items-center justify-center px-3.5 py-1 rounded-[8px] text-[16px] font-bold leading-snug whitespace-nowrap',
+        'inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-xs font-semibold leading-snug whitespace-nowrap',
         badgeStyles[variant],
         className,
       ]

@@ -150,6 +150,12 @@ function resolvePeriodRange(query = {}, { defaultMode = 'today' } = {}) {
   }
 
   const period = String(query.period || defaultMode).toLowerCase();
+  if (period === 'yesterday' || period === 'kemarin') {
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const { start, end } = getLocalDayBounds(yesterday);
+    return { start, end, mode: 'yesterday' };
+  }
+
   if (period === '7d' || period === '7_days' || period === 'week') {
     const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0, 0);
@@ -251,7 +257,6 @@ function resolveUnitConversion(product, requestedUnitName) {
 module.exports = {
   parseFlexibleDate,
   getLocalDayBounds,
-  parseYmdBounds,
   resolvePeriodRange,
   formatCodeDatePart,
   generateDailyCode,

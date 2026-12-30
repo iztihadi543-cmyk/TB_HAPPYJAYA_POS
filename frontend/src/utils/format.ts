@@ -99,39 +99,6 @@ export function parseDecimalInput(raw: string | number | null | undefined): numb
 }
 
 /**
- * Generator tombol Quick Cash dinamis mengikuti total bayar (Aturan Bisnis #8).
- * Contoh total Rp 696.000 -> [700000, 750000, 800000].
- */
-export function getDynamicQuickCashNominals(totalBayar: number): number[] {
-  const total = Math.max(0, Math.ceil(totalBayar));
-  if (total === 0) return [50000, 100000, 200000];
-
-  const pool = new Set<number>();
-  const ceilTo = (step: number) => Math.ceil(total / step) * step;
-
-  const next10k = ceilTo(10000);
-  const next20k = ceilTo(20000);
-  const next50k = ceilTo(50000);
-  const next100k = ceilTo(100000);
-
-  if (next10k > total && total >= 20000) pool.add(next10k);
-  if (next20k > total && total < 50000) pool.add(next20k);
-  if (next50k > total) pool.add(next50k);
-  if (next100k > total) pool.add(next100k);
-
-  const anchor50k = next50k > total ? next50k : total + 50000;
-  pool.add(anchor50k);
-  pool.add(anchor50k + 50000);
-  pool.add(anchor50k + 100000);
-  pool.add(anchor50k + 150000);
-
-  return Array.from(pool)
-    .filter((nom) => nom > total)
-    .sort((a, b) => a - b)
-    .slice(0, 3);
-}
-
-/**
  * Format tanggal Bahasa Indonesia (contoh: "Selasa, 29 Desember 2026" atau "29 Des 2026").
  */
 export function formatTanggalIndo(

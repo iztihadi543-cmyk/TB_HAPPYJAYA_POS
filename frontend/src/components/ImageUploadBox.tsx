@@ -13,7 +13,7 @@ export interface ImageUploadBoxProps {
 
 export const ImageUploadBox: React.FC<ImageUploadBoxProps> = ({
   buttonLabel = 'Unggah Foto',
-  helperText = 'Opsional · JPG atau PNG (maks. 5 MB)',
+  helperText = 'Opsional',
   selectedFile,
   existingImageUrl,
   onSelectFile,
@@ -42,8 +42,8 @@ export const ImageUploadBox: React.FC<ImageUploadBoxProps> = ({
   };
 
   return (
-    <div className="border-1.5 border-line rounded-[8px] p-3.5 bg-surface flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3.5 min-w-0">
+    <div className="border border-line rounded-lg p-3 bg-surface flex items-center justify-between gap-3">
+      <div className="flex items-center gap-3 min-w-0">
         <input
           ref={inputRef}
           type="file"
@@ -54,6 +54,7 @@ export const ImageUploadBox: React.FC<ImageUploadBoxProps> = ({
         <Button
           type="button"
           variant="outline"
+          size="sm"
           onClick={() => inputRef.current?.click()}
         >
           {buttonLabel}
@@ -63,12 +64,12 @@ export const ImageUploadBox: React.FC<ImageUploadBoxProps> = ({
           <img
             src={previewUrl}
             alt="Pratinjau unggahan"
-            className="w-12 h-12 rounded-[8px] object-cover border-1.5 border-line shrink-0"
+            className="w-10 h-10 rounded-lg object-cover border border-line shrink-0"
           />
         )}
 
         <div className="min-w-0">
-          <div className="text-[16px] font-medium text-ink truncate">
+          <div className="text-sm font-medium text-ink truncate">
             {selectedFile
               ? selectedFile.name
               : existingImageUrl
@@ -76,13 +77,13 @@ export const ImageUploadBox: React.FC<ImageUploadBoxProps> = ({
                 : helperText}
           </div>
           {(selectedFile || existingImageUrl) && (
-            <div className="text-[16px] text-ink-muted">{helperText}</div>
+            <div className="text-xs text-ink-muted">{helperText}</div>
           )}
         </div>
       </div>
 
       {(selectedFile || existingImageUrl) && (
-        <Button type="button" variant="outline-danger" onClick={handleClear}>
+        <Button type="button" variant="outline-danger" size="sm" onClick={handleClear}>
           Hapus Foto
         </Button>
       )}

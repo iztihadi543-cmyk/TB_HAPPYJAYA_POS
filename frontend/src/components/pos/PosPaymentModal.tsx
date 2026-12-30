@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type {
   ApiResponse,
@@ -11,7 +11,6 @@ import type { ComputedCartLine } from '../../stores/useCartStore';
 import {
   formatRibuanInput,
   formatRupiah,
-  getDynamicQuickCashNominals,
   parseRupiahInput,
 } from '../../utils/format';
 import { ModalShell } from '../ui/ModalShell';
@@ -91,17 +90,10 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
   const proofInputRef = useRef<HTMLInputElement | null>(null);
   const cashInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Tombol Quick Cash dinamis mengikuti totalBayar (Aturan Bisnis #8)
-  const quickCashOptions = useMemo(
-    () => getDynamicQuickCashNominals(totalBayar),
-    [totalBayar]
-  );
-
   useEffect(() => {
     if (isOpen) {
       setMetode('TUNAI');
-      const initialCash = quickCashOptions[0] || totalBayar;
-      setUangDiterimaStr(formatRibuanInput(initialCash));
+      setUangDiterimaStr('');
       setJumlahTransferStr(formatRibuanInput(totalBayar));
       setBuktiFile(null);
       setSelectedCustomerId(customers[0] ? String(customers[0].id) : '');
@@ -114,10 +106,9 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
 
       setTimeout(() => {
         cashInputRef.current?.focus();
-        cashInputRef.current?.select();
       }, 40);
     }
-  }, [isOpen, totalBayar, quickCashOptions, customers]);
+  }, [isOpen, totalBayar, customers]);
 
   const handleSwitchMethod = (nextMethod: PaymentMethod) => {
     setMetode(nextMethod);
@@ -276,9 +267,8 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
         <div className="border-1.5 border-primary bg-primary-soft/30 rounded-[8px] p-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[16px] font-bold text-ink truncate">
-              Bukti terpilih: {buktiFile.name}
+              {buktiFile.name}
             </div>
-            <div className="text-[16px] text-ink-muted">Siap disimpan bersama nota</div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Button
@@ -314,14 +304,14 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
       <form onSubmit={handleCheckout} className="space-y-5">
         {/* Baris Total Bayar */}
         <div className="flex items-baseline justify-between gap-4">
-          <span className="text-[18px] font-bold text-ink-secondary">Total bayar</span>
-          <span className="text-[32px] leading-none font-extrabold text-ink tabular-nums">
+          <span className="text-sm font-semibold text-ink-secondary">Total bayar</span>
+          <span className="text-2xl leading-none font-bold text-ink tabular-nums">
             {formatRupiah(totalBayar)}
           </span>
         </div>
 
         {/* 4 Tab Metode Pembayaran */}
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-4 gap-2">
           {PAYMENT_TABS.map((tab) => {
             const isActive = metode === tab.key;
             const activeStyle =
@@ -336,7 +326,7 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
                 onClick={() => handleSwitchMethod(tab.key)}
                 disabled={isSubmitting}
                 className={[
-                  'h-[50px] rounded-[8px] border-1.5 text-[17px] font-bold transition-colors',
+                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
                   isActive
                     ? activeStyle
                     : 'bg-surface text-ink border-line hover:bg-slate-50',
@@ -348,9 +338,9 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
           })}
         </div>
 
-        {/* TAB 1: TUNAI (04 Bayar - Tunai.jpg) */}
+        {/* TAB 1: TUNAI (Input manual tanpa tombol nominal cepat) */}
         {metode === 'TUNAI' && (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <div>
               <label className="hj-label">Uang diterima (Rp)</label>
               <input
@@ -364,57 +354,23 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
                   )
                 }
                 placeholder="0"
-                className="w-full h-[56px] px-4 bg-surface border-1.5 border-line rounded-[8px] text-[22px] font-extrabold text-ink tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full h-11 px-3.5 bg-surface border border-line rounded-lg text-xl font-bold text-ink tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 disabled={isSubmitting}
               />
             </div>
 
-            {/* Tombol Quick Cash Dinamis */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setUangDiterimaStr(formatRibuanInput(totalBayar))}
-                disabled={isSubmitting}
-                className={[
-                  'h-[48px] px-4 rounded-[8px] border-1.5 text-[16px] font-bold transition-colors',
-                  uangDiterimaTunai === totalBayar
-                    ? 'bg-primary-soft border-primary text-primary'
-                    : 'bg-surface border-line text-ink hover:border-primary',
-                ].join(' ')}
-              >
-                Uang pas
-              </button>
-
-              {quickCashOptions.map((nominal) => (
-                <button
-                  key={nominal}
-                  type="button"
-                  onClick={() => setUangDiterimaStr(formatRibuanInput(nominal))}
-                  disabled={isSubmitting}
-                  className={[
-                    'h-[48px] px-4 rounded-[8px] border-1.5 text-[16px] font-bold tabular-nums transition-colors',
-                    uangDiterimaTunai === nominal
-                      ? 'bg-primary-soft border-primary text-primary'
-                      : 'bg-surface border-line text-ink hover:border-primary',
-                  ].join(' ')}
-                >
-                  {formatRibuanInput(nominal)}
-                </button>
-              ))}
-            </div>
-
             {/* Kotak Kembalian Hijau Solid */}
             {isCashEnough ? (
-              <div className="h-[68px] px-5 rounded-[8px] bg-success text-white flex items-center justify-between gap-4">
-                <span className="text-[19px] font-bold">Kembalian</span>
-                <span className="text-[30px] font-extrabold tabular-nums">
+              <div className="h-[52px] px-4 rounded-lg bg-success text-white flex items-center justify-between gap-4">
+                <span className="text-sm font-semibold">Kembalian</span>
+                <span className="text-xl font-bold tabular-nums">
                   {formatRupiah(kembalianTunai)}
                 </span>
               </div>
             ) : (
-              <div className="h-[68px] px-5 rounded-[8px] bg-danger-soft border-1.5 border-danger-border text-danger-ink flex items-center justify-between gap-4">
-                <span className="text-[18px] font-bold">Kurang bayar</span>
-                <span className="text-[26px] font-extrabold tabular-nums">
+              <div className="h-[52px] px-4 rounded-lg bg-danger-soft border border-danger-border text-danger-ink flex items-center justify-between gap-4">
+                <span className="text-sm font-semibold">Kurang bayar</span>
+                <span className="text-lg font-bold tabular-nums">
                   {formatRupiah(totalBayar - uangDiterimaTunai)}
                 </span>
               </div>
@@ -473,10 +429,6 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
               </svg>
               <span className="text-[17px] font-bold text-ink">Kode QRIS toko</span>
             </div>
-
-            <p className="text-[16px] font-medium text-ink-secondary">
-              Minta pelanggan memindai kode, lalu tekan Bayar.
-            </p>
 
             {renderProofDropzone('Unggah bukti pembayaran')}
           </div>
@@ -564,10 +516,6 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
                 className="hj-input"
                 disabled={isSubmitting}
               />
-            </div>
-
-            <div className="border-1.5 border-warning bg-warning-soft/50 rounded-[8px] px-4 py-3 text-[16px] font-semibold text-warning">
-              Nota tempo wajib memilih pelanggan dan tanggal jatuh tempo.
             </div>
           </div>
         )}
