@@ -9,19 +9,19 @@ import {
   Truck,
   CreditCard,
   BarChart2,
-  User,
   ChevronDown,
   LogOut,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/useAuthStore';
+import maskotLogo from '../assets/maskot-happy-jaya.png';
 
-export interface SidebarMenuItem {
+interface SidebarMenuItem {
   label: string;
   path: string;
   icon: React.ReactNode;
 }
 
-export const SIDEBAR_MENUS: SidebarMenuItem[] = [
+const SIDEBAR_MENUS: SidebarMenuItem[] = [
   { label: 'Beranda', path: '/', icon: <LayoutGrid className="w-5 h-5 shrink-0" /> },
   { label: 'Kasir', path: '/kasir', icon: <ShoppingCart className="w-5 h-5 shrink-0" /> },
   { label: 'Daftar Barang', path: '/barang', icon: <Package className="w-5 h-5 shrink-0" /> },
@@ -34,6 +34,7 @@ export const SIDEBAR_MENUS: SidebarMenuItem[] = [
 
 export const Sidebar: React.FC = () => {
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
@@ -72,35 +73,30 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className="w-64 shrink-0 bg-sidebar text-white min-h-screen flex flex-col select-none">
-      <div className="px-4 pt-5 pb-4 border-b border-slate-800 space-y-3">
-        <div>
-          <div className="text-[18px] font-bold tracking-tight text-white leading-tight">
-            TB Happy Jaya
-          </div>
-          <div className="mt-0.5 text-xs font-medium text-slate-400">
-            Toko Bangunan
-          </div>
-        </div>
-
+      <div className="px-4 pt-5 pb-4 border-b border-slate-800">
         <div ref={accountMenuRef} className="relative">
           <button
             type="button"
             aria-expanded={isAccountMenuOpen}
             aria-haspopup="menu"
             onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-            className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 flex items-center justify-between gap-2.5 transition-colors text-left"
+            className="w-full p-2 -mx-1 rounded-xl flex items-center justify-between gap-2.5 hover:bg-slate-800/80 transition-colors cursor-pointer text-left"
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-primary/20 text-blue-300 flex items-center justify-center shrink-0">
-                <User className="w-4 h-4" />
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-sm">
+                <img
+                  src={maskotLogo}
+                  alt="Logo Happy Jaya"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <span className="text-[15px] font-semibold text-white truncate">
-                Happy Jaya
-              </span>
+              <div className="text-[18px] font-bold tracking-tight text-white leading-tight truncate">
+                HAPPY JAYA
+              </div>
             </div>
             <ChevronDown
               className={[
-                'w-4 h-4 text-slate-300 shrink-0 transition-transform',
+                'w-4 h-4 text-slate-400 shrink-0 transition-transform',
                 isAccountMenuOpen ? 'rotate-180' : '',
               ].join(' ')}
             />
@@ -109,23 +105,33 @@ export const Sidebar: React.FC = () => {
           {isAccountMenuOpen && (
             <div
               role="menu"
-              className="absolute left-0 right-0 mt-2 z-30 rounded-xl bg-white text-slate-900 border border-slate-200 shadow-lg p-1.5"
+              className="absolute left-0 right-0 mt-2 z-50 rounded-xl bg-white text-slate-900 border border-slate-200 shadow-xl overflow-hidden"
             >
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleLogout}
-                className="w-full min-h-[44px] px-3 rounded-lg flex items-center gap-2.5 text-[15px] font-semibold text-red-600 hover:bg-red-50 transition-colors"
-              >
-                <LogOut className="w-4 h-4 shrink-0" />
-                <span>Keluar Akun</span>
-              </button>
+              <div className="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/80">
+                <div className="text-[14px] font-semibold text-slate-800 truncate">
+                  {user?.nama || 'Happy Jaya'}
+                </div>
+                <div className="text-[12px] font-medium text-slate-500 leading-tight mt-0.5">
+                  {user?.role === 'ADMIN' ? 'Pemilik / Admin' : 'Kasir'}
+                </div>
+              </div>
+              <div className="p-1.5">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  className="w-full min-h-[42px] px-3 rounded-lg flex items-center gap-2.5 text-[14px] font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span>Keluar Akun</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      <nav className="p-3 space-y-1.5 flex-1" aria-label="Menu Utama">
+      <nav className="p-3 pt-4 space-y-1.5 flex-1" aria-label="Menu Utama">
         {SIDEBAR_MENUS.map((item) => (
           <NavLink
             key={item.path}

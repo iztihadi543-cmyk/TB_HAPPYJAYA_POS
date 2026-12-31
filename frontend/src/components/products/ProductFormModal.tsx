@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { History, Layers, Package } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type {
   ApiResponse,
@@ -428,11 +429,12 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           {(
             [
-              { key: 'info', label: 'Info & Foto' },
-              { key: 'units', label: 'Konversi Satuan' },
-              { key: 'history', label: 'Riwayat Harga' },
+              { key: 'info', label: 'Info & Foto', icon: Package },
+              { key: 'units', label: 'Konversi Satuan', icon: Layers },
+              { key: 'history', label: 'Riwayat Harga', icon: History },
             ] as const
           ).map((tab) => {
+            const Icon = tab.icon;
             const active = activeTab === tab.key;
             return (
               <button
@@ -443,13 +445,14 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   setErrorMsg(null);
                 }}
                 className={[
-                  'h-10 px-4 rounded-lg border text-sm font-bold transition-colors',
+                  'h-10 px-4 rounded-lg border text-sm font-bold transition-colors inline-flex items-center gap-1.5',
                   active
                     ? 'bg-primary text-white border-primary'
                     : 'bg-surface text-ink border-line hover:border-primary',
                 ].join(' ')}
               >
-                {tab.label}
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
               </button>
             );
           })}

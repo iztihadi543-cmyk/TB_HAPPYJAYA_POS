@@ -1,12 +1,15 @@
 const prisma = require('../lib/prisma');
-const { toNum } = require('../lib/validators');
+const { toNum, formatLocalDate } = require('../lib/validators');
 const { getLocalDayBounds } = require('../lib/date-code');
 const { findActiveShiftWithRelations } = require('./shift.controller');
 const { computeDueStatus } = require('./customer.controller');
 
+const SHORT_DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
 async function getDashboardSummary(_req, res) {
   const now = new Date();
   const { start: todayStart, end: todayEnd } = getLocalDayBounds(now);
+  const sevenDaysStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0, 0);
 
   const [
     activeShift,
@@ -14,6 +17,9 @@ async function getDashboardSummary(_req, res) {
     activeTempoTransactions,
     lowStockCountRows,
     lowStockProducts,
+    last7DaysTransactions,
+    recentTransactions,
+    categoryStockRows,
   ] = await Promise.all([
     findActiveShiftWithRelations(prisma),
     prisma.transaction.groupBy({
@@ -56,6 +62,37 @@ async function getDashboardSummary(_req, res) {
       ORDER BY p.stok_saat_ini ASC, p.nama ASC
       LIMIT 10
     `,
+    prisma.transaction.findMany({
+      where: {
+        tanggalTransaksi: { gte: sevenDaysStart, lte: todayEnd },
+        status: { not: 'BATAL' },
+      },
+      select: {
+        tanggalTransaksi: true,
+        totalAkhir: true,
+      },
+    }),
+    prisma.transaction.findMany({
+      where: {
+        status: { not: 'BATAL' },
+      },
+      orderBy: { tanggalTransaksi: 'desc' },
+      take: 6,
+      include: {
+        customer: { select: { nama: true } },
+      },
+    }),
+    prisma.$queryRaw`
+      SELECT
+        c.id,
+        c.nama,
+        COUNT(p.id) AS jumlah_barang,
+        COALESCE(SUM(p.stok_saat_ini), 0) AS total_stok
+      FROM categories c
+      LEFT JOIN products p ON p.category_id = c.id AND p.is_active = 1
+      GROUP BY c.id, c.nama
+      ORDER BY jumlah_barang DESC, c.nama ASC
+    `,
   ]);
 
   let todayTotal = 0;
@@ -97,6 +134,30 @@ async function getDashboardSummary(_req, res) {
       hari_tersisa: dueInfo.hari_tersisa,
     };
   });
+
+  // Agregasi grafik penjualan 7 hari terakhir (kronologis)
+  const dayBuckets = new Map();
+  const todayKey = formatLocalDate(now);
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const key = formatLocalDate(d);
+    dayBuckets.set(key, {
+      tanggal: key,
+      label_hari: SHORT_DAY_NAMES[d.getDay()],
+      total: 0,
+      jumlah_nota: 0,
+      is_today: key === todayKey,
+    });
+  }
+
+  for (const tx of last7DaysTransactions) {
+    const key = formatLocalDate(new Date(tx.tanggalTransaksi));
+    const bucket = dayBuckets.get(key);
+    if (bucket) {
+      bucket.total = Number((bucket.total + Number(tx.totalAkhir || 0)).toFixed(2));
+      bucket.jumlah_nota += 1;
+    }
+  }
 
   const totalLowStock = Number(lowStockCountRows[0]?.total_low || 0);
 
@@ -147,6 +208,22 @@ async function getDashboardSummary(_req, res) {
         total_count: bonJatuhTempoItems.length,
         items: bonJatuhTempoItems.slice(0, 10),
       },
+      penjualan_7_hari: Array.from(dayBuckets.values()),
+      transaksi_terakhir: recentTransactions.map((t) => ({
+        id: t.id,
+        no_nota: t.noNota,
+        tanggal_transaksi: t.tanggalTransaksi,
+        pelanggan_nama: t.customer ? t.customer.nama : 'Umum',
+        metode_bayar: t.metodeBayar,
+        total_akhir: toNum(t.totalAkhir),
+        status: t.status,
+      })),
+      stok_per_kategori: categoryStockRows.map((c) => ({
+        id: Number(c.id),
+        nama: c.nama,
+        jumlah_barang: Number(c.jumlah_barang || 0),
+        total_stok: Number(Number(c.total_stok || 0).toFixed(3)),
+      })),
     },
   });
 }

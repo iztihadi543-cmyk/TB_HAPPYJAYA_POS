@@ -1,6 +1,6 @@
 import axios, { AxiosError } from 'axios';
 
-export const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://127.0.0.1:5000/api';
 export const AUTH_TOKEN_STORAGE_KEY = 'hj_pos_token';
 export const AUTH_USER_STORAGE_KEY = 'hj_pos_user';
 export const UNAUTHORIZED_EVENT = 'hj:unauthorized';
@@ -50,7 +50,7 @@ export function getApiErrorMessage(
       return serverMessage;
     }
     if (error.code === 'ERR_NETWORK') {
-      return 'Tidak dapat terhubung ke server lokal (http://localhost:5000). Pastikan server backend berjalan.';
+      return 'Tidak dapat terhubung ke server lokal (http://127.0.0.1:5000). Pastikan server backend berjalan.';
     }
   }
   if (error instanceof Error && error.message) {

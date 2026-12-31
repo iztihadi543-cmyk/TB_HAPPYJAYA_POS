@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Store, User } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type { ApiResponse, Customer } from '../../types';
 import { Button } from '../ui/Button';
@@ -146,25 +147,27 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
                 type="button"
                 onClick={() => setJenisPelanggan('ECERAN')}
                 className={[
-                  'min-h-[40px] h-10 px-3 rounded-xl text-sm font-bold border transition-colors',
+                  'min-h-[40px] h-10 px-3 rounded-xl text-sm font-bold border transition-colors inline-flex items-center justify-center gap-1.5',
                   jenisPelanggan === 'ECERAN'
                     ? 'bg-primary text-white border-primary'
                     : 'bg-surface text-ink border-line hover:bg-slate-100',
                 ].join(' ')}
               >
-                Eceran
+                <User className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Eceran</span>
               </button>
               <button
                 type="button"
                 onClick={() => setJenisPelanggan('RESELLER')}
                 className={[
-                  'min-h-[40px] h-10 px-3 rounded-xl text-sm font-bold border transition-colors',
+                  'min-h-[40px] h-10 px-3 rounded-xl text-sm font-bold border transition-colors inline-flex items-center justify-center gap-1.5',
                   jenisPelanggan === 'RESELLER'
                     ? 'bg-primary text-white border-primary'
                     : 'bg-surface text-ink border-line hover:bg-slate-100',
                 ].join(' ')}
               >
-                Reseller
+                <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Reseller</span>
               </button>
             </div>
           </div>

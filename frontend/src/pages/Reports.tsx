@@ -1,5 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Download, Search } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  CreditCard,
+  Download,
+  Printer,
+  Receipt,
+  Search,
+  Store,
+  User,
+  Wallet,
+  XCircle,
+} from 'lucide-react';
 import { api, downloadCsvFromApi, getApiErrorMessage } from '../services/api';
 import type {
   ApiResponse,
@@ -137,8 +151,8 @@ export const Reports: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<ReportTab>('summary');
 
-  // Filter waktu 1-klik terpadu untuk semua tab
-  const [periodPreset, setPeriodPreset] = useState<PeriodPreset>('month');
+  // Filter waktu 1-klik terpadu untuk semua tab (default: Hari Ini)
+  const [periodPreset, setPeriodPreset] = useState<PeriodPreset>('today');
   const [customStartDate, setCustomStartDate] = useState<string>(todayYmd);
   const [customEndDate, setCustomEndDate] = useState<string>(todayYmd);
 
@@ -597,21 +611,23 @@ export const Reports: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-ink leading-tight">Laporan</h1>
-        <span className="text-[13px] font-semibold text-ink-secondary bg-surface border border-line rounded-lg px-3 py-1.5">
-          Periode: {periodLabel}
+        <span className="text-[13px] font-semibold text-ink-secondary bg-surface border border-line rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5">
+          <Calendar className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>Periode: {periodLabel}</span>
         </span>
       </div>
 
-      {/* 4 Tab Utama */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* 4 Kartu/Tab Navigasi Utama */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {(
           [
-            { id: 'summary', label: 'Uang Masuk' },
-            { id: 'stock', label: 'Barang Masuk & Keluar' },
-            { id: 'transactions', label: 'Daftar Nota' },
-            { id: 'shifts', label: 'Catatan Tutup Kasir' },
+            { id: 'summary', label: 'Uang Masuk', icon: Wallet },
+            { id: 'stock', label: 'Barang Masuk & Keluar', icon: ArrowLeftRight },
+            { id: 'transactions', label: 'Daftar Nota', icon: Receipt },
+            { id: 'shifts', label: 'Catatan Tutup Kasir', icon: CreditCard },
           ] as const
         ).map((tab) => {
+          const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
@@ -619,13 +635,14 @@ export const Reports: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={[
-                'h-10 px-4 rounded-lg text-sm font-semibold border transition-colors',
+                'min-h-[56px] px-4 py-3 rounded-xl text-[15px] font-semibold border transition-colors flex items-center justify-center gap-2',
                 isActive
                   ? 'bg-primary text-white border-primary shadow-sm'
-                  : 'bg-surface text-ink border-line hover:bg-slate-100',
+                  : 'bg-surface text-ink border-line hover:bg-slate-100 hover:border-primary/40',
               ].join(' ')}
             >
-              {tab.label}
+              <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>{tab.label}</span>
             </button>
           );
         })}
@@ -650,13 +667,16 @@ export const Reports: React.FC = () => {
                 type="button"
                 onClick={() => setPeriodPreset(preset.id)}
                 className={[
-                  'h-9 px-3.5 rounded-lg text-[13px] font-semibold border transition-colors',
+                  'h-9 px-3.5 rounded-lg text-[13px] font-semibold border transition-colors inline-flex items-center gap-1.5',
                   active
                     ? 'bg-sidebar text-white border-sidebar'
                     : 'bg-surface text-ink border-line hover:bg-slate-100',
                 ].join(' ')}
               >
-                {preset.label}
+                {preset.id === 'custom' && (
+                  <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{preset.label}</span>
               </button>
             );
           })}
@@ -713,7 +733,7 @@ export const Reports: React.FC = () => {
           )}
 
           {/* 4 Kartu Ringkasan Atas */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <SummaryStatCard
               title="Total Penjualan"
               value={isLoadingSummary ? '...' : formatRupiah(totalPenjualan)}
@@ -737,32 +757,30 @@ export const Reports: React.FC = () => {
           </div>
 
           {/* Rincian per Metode Bayar */}
-          <Card className="p-4 space-y-3">
-            <h2 className="text-[15px] font-semibold text-ink">
+          <Card className="p-5 space-y-3.5">
+            <h2 className="text-base font-semibold text-ink">
               Rincian per Metode Bayar
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {[
-                { label: 'Tunai', val: tunaiVal, cnt: countTunai, bar: 'bg-success', text: 'text-success' },
-                { label: 'Transfer', val: transferVal, cnt: countTransfer, bar: 'bg-primary', text: 'text-primary' },
-                { label: 'QRIS', val: qrisVal, cnt: countQris, bar: 'bg-primary', text: 'text-primary' },
-                { label: 'Tempo / Bon', val: bonVal, cnt: countBon, bar: 'bg-warning', text: 'text-warning' },
+                { label: 'Tunai', val: tunaiVal, cnt: countTunai, bar: 'bg-success', text: 'text-success', border: 'border-success' },
+                { label: 'Transfer', val: transferVal, cnt: countTransfer, bar: 'bg-primary', text: 'text-primary', border: 'border-primary' },
+                { label: 'QRIS', val: qrisVal, cnt: countQris, bar: 'bg-primary', text: 'text-primary', border: 'border-primary' },
+                { label: 'Tempo / Bon', val: bonVal, cnt: countBon, bar: 'bg-warning', text: 'text-warning', border: 'border-warning' },
               ].map((m) => (
                 <div
                   key={m.label}
-                  className="bg-slate-50/70 border border-line rounded-lg p-3.5 space-y-2"
+                  className={`bg-surface border ${m.border} rounded-xl shadow-sm p-4 h-full flex flex-col justify-start`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-[13px] font-semibold ${m.text}`}>{m.label}</span>
-                    <span className="text-xs font-medium text-ink-muted tabular-nums">
-                      {m.cnt} nota · {pct(m.val)}%
-                    </span>
-                  </div>
-                  <div className="text-lg font-bold text-ink tabular-nums">
+                  <div className={`text-sm font-medium ${m.text}`}>{m.label}</div>
+                  <div className="mt-1 text-xl leading-tight font-bold text-ink tabular-nums">
                     {isLoadingSummary ? '...' : formatRupiah(m.val)}
                   </div>
-                  <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                  <div className="mt-0.5 text-xs text-slate-500 font-normal tabular-nums">
+                    {m.cnt} nota · {pct(m.val)}%
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${m.bar}`}
                       style={{ width: `${Math.min(100, Number(pct(m.val)))}%` }}
@@ -881,7 +899,7 @@ export const Reports: React.FC = () => {
           )}
 
           {/* Strip Ringkasan */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <SummaryStatCard
               title="Barang Bergerak"
               value={isLoadingStock ? '...' : `${stockStats.barangBergerak} barang`}
@@ -1126,6 +1144,32 @@ export const Reports: React.FC = () => {
       {/* ================================================================= */}
       {activeTab === 'transactions' && (
         <div className="space-y-4">
+          {/* Strip Ringkasan Daftar Nota */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <SummaryStatCard
+              title="Total Nota"
+              value={isLoadingTx ? '...' : `${txPagination.total} nota`}
+              accent="primary"
+            />
+            <SummaryStatCard
+              title="Nota Halaman Ini"
+              value={isLoadingTx ? '...' : `${txItems.length} nota`}
+            />
+            <SummaryStatCard
+              title="Total Nilai Halaman Ini"
+              value={
+                isLoadingTx
+                  ? '...'
+                  : formatRupiah(
+                      txItems
+                        .filter((t) => t.status !== 'BATAL')
+                        .reduce((acc, t) => acc + Number(t.total_akhir || 0), 0)
+                    )
+              }
+              accent="success"
+            />
+          </div>
+
           <Card className="p-4 space-y-3.5">
             {txFeedback && (
               <div className="bg-success-soft border border-success rounded-lg px-3.5 py-2.5 text-sm font-semibold text-green-900">
@@ -1298,6 +1342,7 @@ export const Reports: React.FC = () => {
                                   <Button
                                     variant="outline-primary"
                                     size="sm"
+                                    leftIcon={<Printer className="w-4 h-4" aria-hidden="true" />}
                                     onClick={() => setReprintTarget(tx)}
                                   >
                                     Cetak Ulang
@@ -1305,6 +1350,7 @@ export const Reports: React.FC = () => {
                                   <Button
                                     variant="outline-danger"
                                     size="sm"
+                                    leftIcon={<XCircle className="w-4 h-4" aria-hidden="true" />}
                                     onClick={() => {
                                       setVoidError(null);
                                       setVoidTarget(tx);
@@ -1325,12 +1371,21 @@ export const Reports: React.FC = () => {
                                     <span className="text-xs font-semibold text-ink">
                                       Rincian Barang — {tx.no_nota}
                                     </span>
-                                    <span className="text-xs font-medium text-ink-muted">
-                                      {formatMethodLabel(tx.metode_bayar)} ·{' '}
-                                      {tx.tipe_pembeli === 'RESELLER'
-                                        ? 'Reseller'
-                                        : 'Eceran'}
-                                      {tx.customer?.nama ? ` · ${tx.customer.nama}` : ''}
+                                    <span className="text-xs font-medium text-ink-muted inline-flex items-center gap-1.5 flex-wrap">
+                                      <span>{formatMethodLabel(tx.metode_bayar)} ·</span>
+                                      <span className="inline-flex items-center gap-1">
+                                        {tx.tipe_pembeli === 'RESELLER' ? (
+                                          <Store className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        ) : (
+                                          <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        )}
+                                        <span>
+                                          {tx.tipe_pembeli === 'RESELLER'
+                                            ? 'Reseller'
+                                            : 'Eceran'}
+                                        </span>
+                                      </span>
+                                      {tx.customer?.nama ? <span>· {tx.customer.nama}</span> : null}
                                     </span>
                                   </div>
 
@@ -1428,6 +1483,7 @@ export const Reports: React.FC = () => {
                                       <Button
                                         variant="outline-primary"
                                         size="sm"
+                                        leftIcon={<Printer className="w-4 h-4" aria-hidden="true" />}
                                         onClick={() => setReprintTarget(detailTx || tx)}
                                       >
                                         Cetak Ulang
@@ -1435,6 +1491,7 @@ export const Reports: React.FC = () => {
                                       <Button
                                         variant="outline-danger"
                                         size="sm"
+                                        leftIcon={<XCircle className="w-4 h-4" aria-hidden="true" />}
                                         onClick={() => {
                                           setVoidError(null);
                                           setVoidTarget(tx);
@@ -1534,7 +1591,7 @@ export const Reports: React.FC = () => {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <SummaryStatCard
               title="Shift Selesai"
               value={`${shiftSummary.shift_selesai} shift`}

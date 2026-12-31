@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Banknote, Clock, Landmark, Printer, QrCode, Receipt } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type {
   ApiResponse,
@@ -32,11 +33,11 @@ export interface PosPaymentModalProps {
   onSuccessCheckout: (transaction: Transaction) => void;
 }
 
-const PAYMENT_TABS: Array<{ key: PaymentMethod; label: string }> = [
-  { key: 'TUNAI', label: 'Tunai' },
-  { key: 'TRANSFER', label: 'Transfer' },
-  { key: 'QRIS', label: 'QRIS' },
-  { key: 'TEMPO', label: 'Tempo' },
+const PAYMENT_TABS: Array<{ key: PaymentMethod; label: string; icon: typeof Banknote }> = [
+  { key: 'TUNAI', label: 'Tunai', icon: Banknote },
+  { key: 'TRANSFER', label: 'Transfer', icon: Landmark },
+  { key: 'QRIS', label: 'QRIS', icon: QrCode },
+  { key: 'TEMPO', label: 'Tempo', icon: Clock },
 ];
 
 function getDefaultDueDateYmd(daysAhead = 7): string {
@@ -313,6 +314,7 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
         {/* 4 Tab Metode Pembayaran */}
         <div className="grid grid-cols-4 gap-2">
           {PAYMENT_TABS.map((tab) => {
+            const Icon = tab.icon;
             const isActive = metode === tab.key;
             const activeStyle =
               tab.key === 'TEMPO'
@@ -326,13 +328,14 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
                 onClick={() => handleSwitchMethod(tab.key)}
                 disabled={isSubmitting}
                 className={[
-                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
+                  'h-10 rounded-lg border text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5',
                   isActive
                     ? activeStyle
                     : 'bg-surface text-ink border-line hover:bg-slate-50',
                 ].join(' ')}
               >
-                {tab.label}
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
               </button>
             );
           })}
@@ -544,6 +547,7 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
               type="submit"
               variant="warning"
               size="lg"
+              leftIcon={<Receipt className="w-4 h-4" aria-hidden="true" />}
               disabled={!isTempoValid || isSubmitting}
               isLoading={isSubmitting}
               loadingText="Menyimpan..."
@@ -556,6 +560,7 @@ export const PosPaymentModal: React.FC<PosPaymentModalProps> = ({
               type="submit"
               variant="success"
               size="lg"
+              leftIcon={<Printer className="w-4 h-4" aria-hidden="true" />}
               disabled={
                 isSubmitting ||
                 (metode === 'TUNAI' && !isCashEnough) ||

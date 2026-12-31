@@ -3,7 +3,9 @@ const path = require('path');
 const multer = require('multer');
 const { AppError } = require('../lib/errors');
 
-const UPLOADS_ROOT = path.resolve(__dirname, '..', '..', 'uploads');
+const UPLOADS_ROOT = process.env.UPLOADS_DIR
+  ? path.resolve(process.env.UPLOADS_DIR)
+  : path.resolve(__dirname, '..', '..', 'uploads');
 const UPLOAD_SUBFOLDERS = ['products', 'payments', 'po', 'deliveries'];
 
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);

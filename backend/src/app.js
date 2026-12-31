@@ -23,7 +23,19 @@ const app = express();
 
 app.use(
   cors({
-    origin: true,
+    origin: (origin, callback) => {
+      // Izinkan aplikasi desktop Electron terpaket (Origin tidak ada, 'null', atau file://)
+      // serta akses lokal development (localhost / 127.0.0.1)
+      if (
+        !origin ||
+        origin === 'null' ||
+        origin.startsWith('file://') ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
     credentials: true,
     exposedHeaders: ['Content-Disposition'],
   })
@@ -42,13 +54,23 @@ app.get('/', (_req, res) => {
 });
 
 app.get('/api/health', async (_req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
-  res.json({
-    success: true,
-    status: 'ok',
-    database: 'connected',
-    timestamp: new Date().toISOString(),
-  });
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({
+      success: true,
+      status: 'ok',
+      database: 'connected',
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    res.status(503).json({
+      success: false,
+      status: 'degraded',
+      database: 'disconnected',
+      message: 'Database MySQL belum terhubung.',
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // Modul REST API Fase 2A & Fase 2B

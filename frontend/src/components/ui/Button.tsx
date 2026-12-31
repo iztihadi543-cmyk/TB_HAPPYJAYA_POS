@@ -10,7 +10,7 @@ export type ButtonVariant =
   | 'outline-primary'
   | 'outline-danger';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -42,9 +42,10 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'min-h-[34px] h-9 px-3 text-[13px]',
-  md: 'min-h-[40px] h-10 px-4 text-sm',
-  lg: 'min-h-[44px] h-[44px] px-5 text-[15px]',
+  xs: 'min-h-[32px] h-8 px-2.5 gap-1.5 text-xs font-medium',
+  sm: 'min-h-[34px] h-9 px-3 gap-2 text-[13px] font-semibold',
+  md: 'min-h-[40px] h-10 px-4 gap-2 text-sm font-semibold',
+  lg: 'min-h-[44px] h-[44px] px-5 gap-2 text-[15px] font-semibold',
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -67,7 +68,7 @@ export const Button: React.FC<ButtonProps> = ({
       type={type}
       disabled={isDisabled}
       className={[
-        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors select-none whitespace-nowrap',
+        'inline-flex items-center justify-center rounded-lg transition-colors select-none whitespace-nowrap',
         'focus:outline-none focus:ring-2 focus:ring-primary/25',
         sizeClasses[size],
         isDisabled

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Package, Plus, Truck } from 'lucide-react';
 import { api } from '../services/api';
 import type { ApiResponse } from '../types';
 import { Button } from '../components/ui/Button';
@@ -130,6 +130,7 @@ export const Purchases: React.FC = () => {
               : 'bg-surface text-ink border-line hover:bg-slate-100',
           ].join(' ')}
         >
+          <Package className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Kulakan (PO)</span>
           {waitingPoCount > 0 && (
             <span
@@ -155,6 +156,7 @@ export const Purchases: React.FC = () => {
               : 'bg-surface text-ink border-line hover:bg-slate-100',
           ].join(' ')}
         >
+          <Truck className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Pengiriman</span>
           {activeDeliveryCount > 0 && (
             <span

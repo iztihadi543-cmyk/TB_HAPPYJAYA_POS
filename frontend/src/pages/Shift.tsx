@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, History, Plus } from 'lucide-react';
 import { useShiftStore } from '../stores/useShiftStore';
 import type { CashierShift } from '../types';
 import {
@@ -85,10 +86,12 @@ export const Shift: React.FC = () => {
         {activeShift && !closedShift && (
           <Button
             type="button"
-            variant="outline"
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
             onClick={() => setIsExpenseOpen(true)}
+            className="bg-blue-600 hover:bg-blue-700 border-blue-600 text-white"
           >
-            + Catat Pengeluaran Laci
+            Catat Pengeluaran Laci
           </Button>
         )}
       </header>
@@ -179,7 +182,11 @@ export const Shift: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-              <Button variant="outline" onClick={() => navigate('/laporan')}>
+              <Button
+                variant="outline"
+                leftIcon={<History className="w-4 h-4" aria-hidden="true" />}
+                onClick={() => navigate('/laporan')}
+              >
                 Lihat Riwayat Shift
               </Button>
               <Button variant="primary" onClick={() => navigate('/')}>
@@ -342,6 +349,7 @@ export const Shift: React.FC = () => {
                       type="submit"
                       variant="primary"
                       size="lg"
+                      leftIcon={<CheckCircle2 className="w-4 h-4" aria-hidden="true" />}
                       disabled={!canCloseShift}
                       isLoading={isClosing}
                       loadingText="Menutup shift..."
@@ -353,23 +361,23 @@ export const Shift: React.FC = () => {
               </Card>
 
               {/* Kanan: 2 Kartu Bertumpuk */}
-              <div className="lg:col-span-5 space-y-4">
+              <div className="lg:col-span-5 space-y-5">
                 {/* Kartu Perhitungan Uang Laci */}
-                <Card className="p-4 space-y-3">
-                  <h2 className="text-base font-semibold text-ink">
+                <Card className="p-5 space-y-4">
+                  <h2 className="text-lg font-bold text-ink">
                     Perhitungan uang laci
                   </h2>
 
-                  <div className="space-y-2.5 text-sm">
+                  <div className="space-y-3.5 text-[15px]">
                     <div className="flex justify-between gap-4">
                       <span className="text-ink-muted font-medium">Modal awal laci</span>
-                      <span className="font-bold text-ink tabular-nums">
+                      <span className="text-base font-semibold text-ink tabular-nums">
                         {formatRupiah(activeShift.perhitungan_laci.modal_awal)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
                       <span className="text-ink-muted font-medium">Penjualan tunai</span>
-                      <span className="font-bold text-ink tabular-nums">
+                      <span className="text-base font-semibold text-ink tabular-nums">
                         {formatRupiah(activeShift.perhitungan_laci.penjualan_tunai)}
                       </span>
                     </div>
@@ -377,7 +385,7 @@ export const Shift: React.FC = () => {
                       <span className="text-ink-muted font-medium">Pengeluaran laci</span>
                       <span
                         className={[
-                          'font-bold tabular-nums',
+                          'text-base font-semibold tabular-nums',
                           activeShift.perhitungan_laci.pengeluaran_laci > 0
                             ? 'text-danger'
                             : 'text-ink',
@@ -390,19 +398,19 @@ export const Shift: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="border-t-1.5 border-line pt-3 flex justify-between gap-4 text-[15px]">
-                    <span className="font-extrabold text-ink">Target uang laci</span>
-                    <span className="font-extrabold text-ink tabular-nums">
+                  <div className="border-t-1.5 border-line pt-4 flex items-baseline justify-between gap-4">
+                    <span className="text-base font-bold text-ink">Target uang laci</span>
+                    <span className="text-xl font-bold text-ink tabular-nums">
                       {formatRupiah(activeShift.perhitungan_laci.target_uang_laci)}
                     </span>
                   </div>
 
                   {activeShift.cash_expenses.length > 0 && (
-                    <div className="border-t-1.5 border-line pt-3 space-y-2">
-                      <div className="text-[13px] font-semibold text-ink">
+                    <div className="border-t-1.5 border-line pt-3.5 space-y-2">
+                      <div className="text-sm font-semibold text-ink">
                         Riwayat pengeluaran laci ({activeShift.cash_expenses.length})
                       </div>
-                      <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
+                      <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
                         {activeShift.cash_expenses.map((exp) => (
                           <div
                             key={exp.id}
@@ -411,7 +419,7 @@ export const Shift: React.FC = () => {
                             <span className="text-ink-secondary font-medium">
                               {exp.keterangan}
                             </span>
-                            <span className="font-bold text-danger tabular-nums shrink-0">
+                            <span className="font-semibold text-danger tabular-nums shrink-0">
                               − {formatRupiah(exp.nominal)}
                             </span>
                           </div>
@@ -422,37 +430,37 @@ export const Shift: React.FC = () => {
                 </Card>
 
                 {/* Kartu Ringkasan Penjualan */}
-                <Card className="p-4 space-y-3">
-                  <h2 className="text-base font-semibold text-ink">
+                <Card className="p-5 space-y-4">
+                  <h2 className="text-lg font-bold text-ink">
                     Ringkasan penjualan
                   </h2>
 
-                  <div className="space-y-2.5 text-sm">
+                  <div className="space-y-3.5 text-[15px]">
                     <div className="flex justify-between gap-4">
                       <span className="text-ink-muted font-medium">Jumlah nota</span>
-                      <span className="font-bold text-ink tabular-nums">
+                      <span className="text-base font-semibold text-ink tabular-nums">
                         {activeShift.ringkasan_penjualan.jumlah_nota} nota
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
                       <span className="text-ink-muted font-medium">Transfer &amp; QRIS</span>
-                      <span className="font-bold text-ink tabular-nums">
+                      <span className="text-base font-semibold text-ink tabular-nums">
                         {formatRupiah(activeShift.ringkasan_penjualan.transfer_qris)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-4">
                       <span className="text-ink-muted font-medium">Bon / Tempo</span>
-                      <span className="font-bold text-ink tabular-nums">
+                      <span className="text-base font-semibold text-ink tabular-nums">
                         {formatRupiah(activeShift.ringkasan_penjualan.bon_tempo)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="border-t-1.5 border-line pt-3 flex items-baseline justify-between gap-4">
-                    <span className="text-sm font-semibold text-ink">
+                  <div className="border-t-1.5 border-line pt-4 flex items-baseline justify-between gap-4">
+                    <span className="text-base font-bold text-ink">
                       Total penjualan
                     </span>
-                    <span className="text-xl font-bold text-ink tabular-nums">
+                    <span className="text-2xl font-bold text-ink tabular-nums">
                       {formatRupiah(activeShift.ringkasan_penjualan.total_penjualan)}
                     </span>
                   </div>

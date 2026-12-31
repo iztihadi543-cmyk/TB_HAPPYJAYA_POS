@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Calendar, Receipt, Wallet } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type { Customer } from '../../types';
 import {
@@ -141,15 +142,18 @@ export const ReceiveDebtPaymentModal: React.FC<ReceiveDebtPaymentModalProps> = (
         <div className="bg-warning-soft border border-warning rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm font-bold text-amber-950">{customer.nama}</div>
-            <div className="text-sm font-medium text-amber-900">
-              {customer.jumlah_nota_tempo > 0
-                ? `${customer.jumlah_nota_tempo} nota tempo aktif`
-                : 'Tagihan bon aktif'}
-              {customer.jatuh_tempo_terdekat
-                ? ` · Jatuh tempo ${formatTanggalIndo(customer.jatuh_tempo_terdekat, {
-                    shortMonth: true,
-                  })}`
-                : ''}
+            <div className="text-sm font-medium text-amber-900 inline-flex items-center gap-1.5">
+              <Receipt className="w-4 h-4 shrink-0 text-amber-900" aria-hidden="true" />
+              <span>
+                {customer.jumlah_nota_tempo > 0
+                  ? `${customer.jumlah_nota_tempo} nota tempo aktif`
+                  : 'Tagihan bon aktif'}
+                {customer.jatuh_tempo_terdekat
+                  ? ` · Jatuh tempo ${formatTanggalIndo(customer.jatuh_tempo_terdekat, {
+                      shortMonth: true,
+                    })}`
+                  : ''}
+              </span>
             </div>
           </div>
           <div className="text-right">
@@ -238,6 +242,7 @@ export const ReceiveDebtPaymentModal: React.FC<ReceiveDebtPaymentModalProps> = (
 
           <div>
             <label className="hj-label" htmlFor="debt-date">
+              <Calendar className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
               Tanggal bayar
             </label>
             <input
@@ -307,6 +312,7 @@ export const ReceiveDebtPaymentModal: React.FC<ReceiveDebtPaymentModalProps> = (
           <Button
             type="submit"
             variant="success"
+            leftIcon={<Wallet className="w-4 h-4" aria-hidden="true" />}
             isLoading={isSubmitting}
             loadingText="Menyimpan..."
           >

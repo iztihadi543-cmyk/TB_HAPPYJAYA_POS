@@ -6,6 +6,14 @@ node_modules
 
 /generated/prisma
 
+# Logs
+*.log
+
 # Ignore uploaded runtime files, keep directory .gitkeep placeholders
+uploads/*
+!uploads/deliveries/
+!uploads/payments/
+!uploads/po/
+!uploads/products/
 uploads/*/*
 !uploads/*/.gitkeep

@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Package, Search, Tag } from 'lucide-react';
+import {
+  Download,
+  Package,
+  Pencil,
+  Plus,
+  Search,
+  Tag,
+  Trash2,
+} from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
 import type { ApiResponse, Category, PaginationMeta, Product } from '../types';
 import { formatQtyUnit, formatRupiah, resolveUploadUrl } from '../utils/format';
@@ -193,6 +201,7 @@ export const Products: React.FC = () => {
           <Button
             type="button"
             variant="outline"
+            leftIcon={<Download className="w-4 h-4" aria-hidden="true" />}
             onClick={() => setIsExportModalOpen(true)}
           >
             Ekspor CSV
@@ -205,27 +214,35 @@ export const Products: React.FC = () => {
           >
             Atur Kategori
           </Button>
-          <Button type="button" variant="primary" onClick={handleOpenCreate}>
-            + Tambah Barang Baru
+          <Button
+            type="button"
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
+            onClick={handleOpenCreate}
+          >
+            Tambah Barang Baru
           </Button>
         </div>
       </header>
 
       <div className="p-5 space-y-4">
         {/* 4 Kartu Ringkasan */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <SummaryStatCard
-            title="Total barang"
+            title="Total Barang"
             value={`${summary.total_barang} jenis`}
+            accent="primary"
           />
           <SummaryStatCard
-            title="Hampir habis"
+            title="Hampir Habis"
             value={`${summary.hampir_habis} barang`}
+            accent={summary.hampir_habis > 0 ? 'warning' : 'success'}
             titleColorClass="text-warning"
           />
           <SummaryStatCard
-            title="Stok habis"
+            title="Stok Habis"
             value={`${summary.stok_habis} barang`}
+            accent={summary.stok_habis > 0 ? 'danger' : 'success'}
             titleColorClass="text-danger"
           />
           <SummaryStatCard
@@ -437,6 +454,7 @@ export const Products: React.FC = () => {
                                   type="button"
                                   variant="outline-primary"
                                   size="sm"
+                                  leftIcon={<Pencil className="w-3.5 h-3.5" aria-hidden="true" />}
                                   onClick={() => handleOpenEdit(product)}
                                 >
                                   Ubah
@@ -445,6 +463,7 @@ export const Products: React.FC = () => {
                                   type="button"
                                   variant="outline-danger"
                                   size="sm"
+                                  leftIcon={<Trash2 className="w-3.5 h-3.5" aria-hidden="true" />}
                                   onClick={() => {
                                     setDeleteError(null);
                                     setProductToDelete(product);

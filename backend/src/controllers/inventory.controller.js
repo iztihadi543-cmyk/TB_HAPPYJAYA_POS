@@ -247,7 +247,7 @@ async function listStockAlerts(req, res) {
     ];
   }
 
-  const [items, summaryRows] = await Promise.all([
+  const [items, summaryRows, totalKategori] = await Promise.all([
     prisma.product.findMany({
       where,
       orderBy: [{ stokSaatIni: 'asc' }, { nama: 'asc' }],
@@ -261,6 +261,7 @@ async function listStockAlerts(req, res) {
       FROM products
       WHERE is_active = 1
     `,
+    prisma.category.count(),
   ]);
 
   const sum = summaryRows[0] || { barang_aktif: 0, stok_habis: 0, hampir_habis: 0 };
@@ -288,6 +289,7 @@ async function listStockAlerts(req, res) {
         barang_aktif: Number(sum.barang_aktif || 0),
         hampir_habis: Number(sum.hampir_habis || 0),
         stok_habis: Number(sum.stok_habis || 0),
+        total_kategori: Number(totalKategori || 0),
       },
     },
   });

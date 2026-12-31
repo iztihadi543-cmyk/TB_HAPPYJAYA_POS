@@ -1,5 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Package, Search } from 'lucide-react';
+import {
+  Calendar,
+  Clock,
+  Package,
+  Plus,
+  Search,
+  ShoppingCart,
+  Store,
+  Trash2,
+  Truck,
+  User,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { searchProductsSmart } from '../utils/fuzzySearch';
 import { api, getApiErrorMessage } from '../services/api';
 import {
   printThermalReceipt,
@@ -36,6 +51,30 @@ import { QuickAddProductModal } from '../components/pos/QuickAddProductModal';
 import { PosPaymentModal } from '../components/pos/PosPaymentModal';
 
 const CURAH_UNIT_SET = new Set(['kg', 'm', 'meter', 'liter', 'ons', 'gram', 'kubik', 'm3']);
+const SEARCH_HISTORY_KEY = 'hj_pos_search_history';
+const MAX_SEARCH_HISTORY = 8;
+
+function readSearchHistory(): string[] {
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+      .slice(0, MAX_SEARCH_HISTORY);
+  } catch {
+    return [];
+  }
+}
+
+function writeSearchHistory(list: string[]): void {
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, MAX_SEARCH_HISTORY)));
+  } catch {
+    // Abaikan jika storage penuh / tidak tersedia
+  }
+}
 
 function formatCatalogPrice(price: number, satuanDasar: string): string {
   const base = formatRupiah(price);
@@ -187,7 +226,51 @@ export const Pos: React.FC = () => {
   const [completedTx, setCompletedTx] = useState<Transaction | null>(null);
   const [lastPrintResult, setLastPrintResult] = useState<PrintReceiptResult | null>(null);
 
+  const [searchHistory, setSearchHistory] = useState<string[]>(() => readSearchHistory());
+  const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
+
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const searchBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const saveSearchTerm = useCallback((rawTerm: string) => {
+    const cleaned = rawTerm.trim();
+    if (cleaned.length < 2) return;
+    setSearchHistory((prev) => {
+      const next = [
+        cleaned,
+        ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase()),
+      ].slice(0, MAX_SEARCH_HISTORY);
+      writeSearchHistory(next);
+      return next;
+    });
+  }, []);
+
+  const removeSearchHistoryItem = useCallback((term: string) => {
+    setSearchHistory((prev) => {
+      const next = prev.filter((item) => item !== term);
+      writeSearchHistory(next);
+      return next;
+    });
+  }, []);
+
+  const clearSearchHistory = useCallback(() => {
+    setSearchHistory([]);
+    writeSearchHistory([]);
+  }, []);
+
+  useEffect(() => {
+    if (!isSearchFocused) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(event.target as Node)
+      ) {
+        setIsSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isSearchFocused]);
 
   const loadPosMasterData = useCallback(async () => {
     setIsLoadingData(true);
@@ -242,20 +325,18 @@ export const Pos: React.FC = () => {
     [cartItems]
   );
 
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return products.filter((p) => {
+  const searchResult = useMemo(() => {
+    const activeInCategory = products.filter((p) => {
       if (!p.is_active) return false;
       if (selectedCategoryId !== 'ALL' && p.category_id !== selectedCategoryId) {
         return false;
       }
-      if (!q) return true;
-      return (
-        p.nama.toLowerCase().includes(q) ||
-        (p.merek && p.merek.toLowerCase().includes(q))
-      );
+      return true;
     });
+    return searchProductsSmart(activeInCategory, searchQuery);
   }, [products, selectedCategoryId, searchQuery]);
+
+  const filteredProducts = searchResult.items;
 
   const handleOpenPayModal = useCallback(() => {
     if (cartSummary.lines.length === 0) {
@@ -304,10 +385,17 @@ export const Pos: React.FC = () => {
         return;
       }
 
-      if (e.key === 'Escape' && !anyModalOpen && completedTx) {
-        e.preventDefault();
-        setCompletedTx(null);
-        setLastPrintResult(null);
+      if (e.key === 'Escape' && !anyModalOpen) {
+        if (isSearchFocused) {
+          setIsSearchFocused(false);
+          searchInputRef.current?.blur();
+          return;
+        }
+        if (completedTx) {
+          e.preventDefault();
+          setCompletedTx(null);
+          setLastPrintResult(null);
+        }
       }
     };
 
@@ -317,12 +405,17 @@ export const Pos: React.FC = () => {
     isQuickAddOpen,
     isPaymentOpen,
     isOpenShiftModalOpen,
+    isSearchFocused,
     completedTx,
     toggleTipePembeli,
     handleOpenPayModal,
   ]);
 
   const handleToggleProductCard = (product: Product) => {
+    if (searchQuery.trim().length >= 2) {
+      saveSearchTerm(searchQuery);
+    }
+
     if (selectedProductIds.has(product.id)) {
       removeProduct(product.id);
       return;
@@ -456,8 +549,9 @@ export const Pos: React.FC = () => {
             <h1 className="text-[26px] font-extrabold text-ink leading-tight">
               Kasir POS
             </h1>
-            <p className="text-[16px] font-medium text-ink-muted">
-              {formatTanggalIndo(new Date(), { withDayName: true })}
+            <p className="text-[16px] font-medium text-ink-muted inline-flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{formatTanggalIndo(new Date(), { withDayName: true })}</span>
             </p>
           </div>
           <div>
@@ -494,8 +588,9 @@ export const Pos: React.FC = () => {
         <h1 className="text-xl font-semibold text-ink tracking-tight">Kasir</h1>
 
         <div className="flex items-center gap-3">
-          <span className="text-[13px] font-medium text-ink-muted">
-            {formatTanggalIndo(new Date(), { withDayName: true })}
+          <span className="text-[13px] font-medium text-ink-muted inline-flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{formatTanggalIndo(new Date(), { withDayName: true })}</span>
           </span>
           {activeShift ? (
             <Badge variant="success">
@@ -521,30 +616,105 @@ export const Pos: React.FC = () => {
       <div className="flex-1 flex min-h-0">
         {/* PANEL KIRI: PENCARIAN, KATEGORI, & KATALOG */}
         <section className="flex-1 min-w-0 p-4 overflow-y-auto space-y-3.5">
-          {/* Baris Cari Barang (F2) + Tombol + Barang Baru */}
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex-1">
+          {/* Baris Cari Barang (F2) + Smart Search History + Tombol Barang Baru */}
+          <div className="flex items-stretch gap-2.5">
+            <div ref={searchBoxRef} className="relative flex-1 min-w-0">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
+                onFocus={() => setIsSearchFocused(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && searchQuery.trim().length >= 2) {
+                    saveSearchTerm(searchQuery);
+                    setIsSearchFocused(false);
+                  }
+                }}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ketik nama barang di sini... (F2)"
-                className="w-full h-10 pl-3.5 pr-10 bg-surface border border-line rounded-lg text-sm font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                placeholder="Cari barang... (F2)"
+                className="w-full h-12 pl-4 pr-20 bg-surface border border-line rounded-xl text-lg leading-snug font-medium text-ink placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Hapus pencarian"
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  className="absolute right-10 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-slate-400 hover:bg-slate-100 hover:text-ink flex items-center justify-center transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
               <Search
-                className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-5 h-5 text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
+
+              {/* Dropdown Riwayat Pencarian saat fokus & kolom kosong */}
+              {isSearchFocused && !searchQuery.trim() && searchHistory.length > 0 && (
+                <div className="absolute left-0 right-0 mt-2 z-30 bg-surface border border-line rounded-xl shadow-lg overflow-hidden">
+                  <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Riwayat Pencarian</span>
+                    </span>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        clearSearchHistory();
+                      }}
+                      className="text-xs font-semibold text-danger hover:underline"
+                    >
+                      Hapus Riwayat
+                    </button>
+                  </div>
+                  <ul className="divide-y divide-slate-100 max-h-[280px] overflow-y-auto">
+                    {searchHistory.map((term) => (
+                      <li
+                        key={term}
+                        className="flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-slate-50 transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setSearchQuery(term);
+                            setIsSearchFocused(false);
+                          }}
+                          className="flex-1 text-left text-sm font-medium text-ink truncate flex items-center gap-2.5"
+                        >
+                          <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{term}</span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Hapus riwayat ${term}`}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            removeSearchHistoryItem(term);
+                          }}
+                          className="w-7 h-7 rounded-md text-slate-400 hover:bg-red-50 hover:text-danger flex items-center justify-center shrink-0 transition-colors"
+                        >
+                          <X className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
             <Button
               type="button"
               variant="dark"
+              leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
               onClick={() => setIsQuickAddOpen(true)}
-              className="h-10 shrink-0"
+              className="h-12 px-4 rounded-xl text-sm shrink-0"
             >
-              + Barang Baru
+              Barang Baru
             </Button>
           </div>
 
@@ -593,6 +763,12 @@ export const Pos: React.FC = () => {
               >
                 Tutup
               </button>
+            </div>
+          )}
+
+          {searchResult.isFuzzyFallback && searchQuery.trim() && (
+            <div className="bg-primary-soft border border-blue-200 rounded-lg px-3.5 py-2 text-sm font-medium text-primary">
+              Menampilkan hasil yang mirip dengan &lsquo;{searchQuery.trim()}&rsquo;
             </div>
           )}
 
@@ -696,34 +872,82 @@ export const Pos: React.FC = () => {
         {/* PANEL KANAN: NOTA BELANJA */}
         <aside className="w-[380px] xl:w-[410px] shrink-0 bg-surface border-l border-line p-4 flex flex-col justify-between">
           <div className="flex-1 flex flex-col min-h-0">
-            <h2 className="text-base font-semibold text-ink mb-2.5">Nota Belanja</h2>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-xl font-bold text-ink inline-flex items-center gap-2">
+                <ShoppingCart className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+                <span>Nota Belanja</span>
+              </h2>
+              {cartSummary.lines.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearCart();
+                    setDiskonInputStr('');
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-danger hover:underline shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Hapus Semua</span>
+                </button>
+              )}
+            </div>
 
-            {/* Toggle Harga Eceran / Harga Reseller (F4) */}
-            <div className="grid grid-cols-2 gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setTipePembeli('ECERAN')}
-                className={[
-                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
-                  tipePembeli === 'ECERAN'
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-surface text-ink border-line hover:bg-slate-50',
-                ].join(' ')}
-              >
-                Harga Eceran
-              </button>
-              <button
-                type="button"
-                onClick={() => setTipePembeli('RESELLER')}
-                className={[
-                  'h-10 rounded-lg border text-sm font-semibold transition-colors',
-                  tipePembeli === 'RESELLER'
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-surface text-ink border-line hover:bg-slate-50',
-                ].join(' ')}
-              >
-                Harga Reseller
-              </button>
+            {/* Pemilih Jenis Harga: Eceran / Reseller (F4) */}
+            <div className="shrink-0">
+              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-700 mb-2">
+                <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Jenis Harga</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setTipePembeli('ECERAN')}
+                  className={[
+                    'px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-center gap-2.5',
+                    tipePembeli === 'ECERAN'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface text-ink border-line hover:bg-slate-50',
+                  ].join(' ')}
+                >
+                  <User className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <div className="flex flex-col items-start text-left">
+                    <span className="text-[15px] font-semibold leading-tight">Eceran</span>
+                    <span
+                      className={
+                        tipePembeli === 'ECERAN'
+                          ? 'text-[12px] font-normal leading-tight mt-0.5 text-blue-100'
+                          : 'text-[12px] font-normal leading-tight mt-0.5 text-slate-500'
+                      }
+                    >
+                      Umum
+                    </span>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTipePembeli('RESELLER')}
+                  className={[
+                    'px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-center gap-2.5',
+                    tipePembeli === 'RESELLER'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface text-ink border-line hover:bg-slate-50',
+                  ].join(' ')}
+                >
+                  <Store className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <div className="flex flex-col items-start text-left">
+                    <span className="text-[15px] font-semibold leading-tight">Reseller</span>
+                    <span
+                      className={
+                        tipePembeli === 'RESELLER'
+                          ? 'text-[12px] font-normal leading-tight mt-0.5 text-blue-100'
+                          : 'text-[12px] font-normal leading-tight mt-0.5 text-slate-500'
+                      }
+                    >
+                      Toko/Borongan
+                    </span>
+                  </div>
+                </button>
+              </div>
             </div>
 
             {/* Daftar Item di Keranjang */}
@@ -781,9 +1005,10 @@ export const Pos: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => removeItem(line.key)}
-                          className="text-xs font-semibold text-danger hover:underline shrink-0 py-0.5"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-danger hover:underline shrink-0 py-0.5"
                         >
-                          Hapus
+                          <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Hapus</span>
                         </button>
                       </div>
 
@@ -897,8 +1122,9 @@ export const Pos: React.FC = () => {
                 onChange={(e) => setPerluDiantar(e.target.checked)}
                 className="w-4 h-4 rounded border border-ink accent-primary cursor-pointer"
               />
-              <span className="text-sm font-medium text-ink">
-                Barang Diantar Kurir Toko
+              <span className="text-sm font-medium text-ink inline-flex items-center gap-1.5">
+                <Truck className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
+                <span>Barang Diantar Kurir Toko</span>
               </span>
             </label>
 
@@ -935,6 +1161,7 @@ export const Pos: React.FC = () => {
               variant="success"
               size="lg"
               fullWidth
+              leftIcon={<Wallet className="w-4 h-4" aria-hidden="true" />}
               disabled={cartSummary.lines.length === 0}
               onClick={handleOpenPayModal}
               className="h-[46px] text-[15px] tracking-wide"

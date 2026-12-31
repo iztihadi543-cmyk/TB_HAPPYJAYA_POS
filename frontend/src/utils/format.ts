@@ -1,4 +1,4 @@
-const BACKEND_ORIGIN = 'http://localhost:5000';
+const BACKEND_ORIGIN = 'http://127.0.0.1:5000';
 
 const rupiahNumberFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
@@ -135,7 +135,7 @@ export function formatJam(dateInput: string | Date | null | undefined): string {
 }
 
 /**
- * Ubah path relatif /uploads/... dari database menjadi URL penuh http://localhost:5000/uploads/...
+ * Ubah path relatif /uploads/... dari database menjadi URL penuh http://127.0.0.1:5000/uploads/...
  */
 export function resolveUploadUrl(relativeUrl: string | null | undefined): string | null {
   if (!relativeUrl) return null;

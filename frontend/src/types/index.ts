@@ -385,6 +385,31 @@ export interface DashboardDueDebtItem {
   hari_tersisa: number | null;
 }
 
+export interface DashboardDailySalesPoint {
+  tanggal: string;
+  label_hari: string;
+  total: number;
+  jumlah_nota: number;
+  is_today: boolean;
+}
+
+export interface DashboardRecentTransactionItem {
+  id: number;
+  no_nota: string;
+  tanggal_transaksi: string;
+  pelanggan_nama: string;
+  metode_bayar: PaymentMethod;
+  total_akhir: number;
+  status: TransactionStatus;
+}
+
+export interface DashboardCategoryStockItem {
+  id: number;
+  nama: string;
+  jumlah_barang: number;
+  total_stok: number;
+}
+
 export interface DashboardSummaryData {
   active_shift: CashierShift | null;
   penjualan_hari_ini: {
@@ -416,6 +441,9 @@ export interface DashboardSummaryData {
     total_count: number;
     items: DashboardDueDebtItem[];
   };
+  penjualan_7_hari?: DashboardDailySalesPoint[];
+  transaksi_terakhir?: DashboardRecentTransactionItem[];
+  stok_per_kategori?: DashboardCategoryStockItem[];
 }
 
 export interface DailySalesBreakdownItem {

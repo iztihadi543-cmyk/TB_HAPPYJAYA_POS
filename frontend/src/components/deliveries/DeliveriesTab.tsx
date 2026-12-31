@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Calendar, CheckCircle2, FileText, History, Search, Truck } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type { ApiResponse, Delivery, PaginationMeta } from '../../types';
 import {
@@ -224,13 +224,14 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
                 setPage(1);
               }}
               className={[
-                'h-10 px-4 rounded-lg text-sm font-bold border transition-colors',
+                'h-10 px-4 rounded-lg text-sm font-bold border transition-colors inline-flex items-center gap-1.5',
                 activeSubTab === 'today'
                   ? 'bg-sidebar text-white border-sidebar'
                   : 'bg-surface text-ink border-line hover:bg-slate-100',
               ].join(' ')}
             >
-              Pengiriman Hari Ini
+              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Pengiriman Hari Ini</span>
             </button>
             <button
               type="button"
@@ -240,13 +241,14 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
                 setPage(1);
               }}
               className={[
-                'h-10 px-4 rounded-lg text-sm font-bold border transition-colors',
+                'h-10 px-4 rounded-lg text-sm font-bold border transition-colors inline-flex items-center gap-1.5',
                 activeSubTab === 'history'
                   ? 'bg-sidebar text-white border-sidebar'
                   : 'bg-surface text-ink border-line hover:bg-slate-100',
               ].join(' ')}
             >
-              Riwayat Pengiriman
+              <History className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Riwayat Pengiriman</span>
             </button>
           </div>
 
@@ -284,67 +286,69 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-100 border-b border-line text-[13px] font-semibold text-ink">
-                <th className="py-2.5 px-3.5">No. Nota &amp; Tanggal</th>
-                <th className="py-2.5 px-3.5">Penerima &amp; Alamat</th>
-                <th className="py-2.5 px-3.5">Kurir</th>
-                <th className="py-2.5 px-3.5">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Aksi</th>
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-sm font-semibold text-slate-600">
+                <th className="py-3 px-4">No. Nota &amp; Tanggal</th>
+                <th className="py-3 px-4">Penerima &amp; Alamat</th>
+                <th className="py-3 px-4">Kurir</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line text-sm">
+            <tbody className="divide-y divide-slate-200 text-sm">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-ink-muted font-semibold">
+                  <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                     Memuat daftar pengiriman...
                   </td>
                 </tr>
               ) : deliveries.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-ink-muted font-semibold">
+                  <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                     Belum ada jadwal pengiriman pada tab ini.
                   </td>
                 </tr>
               ) : (
                 deliveries.map((deliv) => (
-                  <tr key={deliv.id} className="hover:bg-slate-50">
-                    <td className="py-2.5 px-3.5 align-middle whitespace-nowrap">
-                      <div className="text-sm font-semibold text-ink tabular-nums">
+                  <tr key={deliv.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4 align-middle whitespace-nowrap">
+                      <div className="text-[15px] font-semibold text-slate-900 tabular-nums">
                         {deliv.no_nota || `#${deliv.transaction_id}`}
                       </div>
-                      <div className="text-ink-muted">
+                      <div className="mt-0.5 text-sm font-medium text-slate-600">
                         {formatTanggalIndo(deliv.tanggal_transaksi, { shortMonth: true })}
                       </div>
                       {deliv.total_akhir !== undefined && (
-                        <div className="text-ink font-semibold tabular-nums">
+                        <div className="mt-0.5 text-sm font-semibold text-slate-800 tabular-nums">
                           {formatRupiah(deliv.total_akhir)}
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-3.5 align-middle max-w-[340px]">
-                      <div className="font-bold text-ink">
+                    <td className="py-3 px-4 align-middle max-w-[340px]">
+                      <div className="text-[15px] font-semibold text-slate-900">
                         {deliv.penerima_nama || 'Pelanggan Umum'}
                       </div>
-                      <div className="text-ink">{deliv.alamat_kirim}</div>
-                      <div className="text-ink-muted tabular-nums">
+                      <div className="mt-0.5 text-sm text-slate-700 leading-snug">{deliv.alamat_kirim}</div>
+                      <div className="mt-0.5 text-xs text-slate-500 tabular-nums">
                         HP: {deliv.no_hp_penerima}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3.5 align-middle">
-                      <div className="font-semibold text-ink">
+                    <td className="py-3 px-4 align-middle">
+                      <div className="text-[15px] font-semibold text-slate-900">
                         {deliv.nama_kurir || 'Belum ditentukan'}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3.5 align-middle">
+                    <td className="py-3 px-4 align-middle">
                       <Badge variant={getDeliveryBadgeVariant(deliv.status)}>
                         {deliv.status_label}
                       </Badge>
                     </td>
-                    <td className="py-2.5 px-3.5 align-middle">
-                      <div className="flex flex-wrap items-center justify-end gap-2">
+                    <td className="py-3 px-4 align-middle">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
                         {deliv.status === 'DIPROSES' && (
                           <Button
                             variant="primary"
+                            size="xs"
+                            leftIcon={<Truck className="w-3.5 h-3.5" aria-hidden="true" />}
                             onClick={() => handleOpenDispatch(deliv)}
                           >
                             Mulai Kirim
@@ -353,6 +357,8 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
                         {deliv.status === 'DIANTAR' && (
                           <Button
                             variant="success"
+                            size="xs"
+                            leftIcon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
                             onClick={() => setConfirmDelivery(deliv)}
                           >
                             Konfirmasi Tiba
@@ -360,6 +366,8 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
                         )}
                         <Button
                           variant="outline-primary"
+                          size="xs"
+                          leftIcon={<FileText className="w-3.5 h-3.5" aria-hidden="true" />}
                           onClick={() => void handleOpenDetail(deliv)}
                         >
                           Lihat Detail
@@ -374,14 +382,15 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
         </div>
 
         {pagination.total_pages > 1 && (
-          <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-line bg-slate-50">
-            <span className="text-sm font-medium text-ink-muted">
+          <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-slate-200 bg-slate-50/80">
+            <span className="text-xs text-slate-500">
               Halaman {pagination.page} dari {pagination.total_pages} (
               {pagination.total} pengiriman)
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button
                 variant="outline"
+                size="xs"
                 disabled={pagination.page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -389,6 +398,7 @@ export const DeliveriesTab: React.FC<DeliveriesTabProps> = ({
               </Button>
               <Button
                 variant="outline"
+                size="xs"
                 disabled={pagination.page >= pagination.total_pages}
                 onClick={() =>
                   setPage((p) => Math.min(pagination.total_pages, p + 1))

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { CheckCircle2, Clock, FileText, ListFilter, Pencil, Search } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import type { ApiResponse, PaginationMeta, PurchaseOrder } from '../../types';
 import {
@@ -194,25 +194,29 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
           <div className="flex flex-wrap gap-2">
             {(
               [
-                { id: 'ALL', label: 'Semua Pesanan' },
-                { id: 'MENUNGGU_BARANG', label: 'Menunggu Barang' },
-                { id: 'DITERIMA', label: 'Diterima' },
+                { id: 'ALL', label: 'Semua Pesanan', icon: ListFilter },
+                { id: 'MENUNGGU_BARANG', label: 'Menunggu Barang', icon: Clock },
+                { id: 'DITERIMA', label: 'Diterima', icon: CheckCircle2 },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabClick(tab.id)}
-                className={[
-                  'h-10 px-4 rounded-lg text-sm font-bold border transition-colors',
-                  tabStatus === tab.id && statusSelect === 'ALL'
-                    ? 'bg-sidebar text-white border-sidebar'
-                    : 'bg-surface text-ink border-line hover:bg-slate-100',
-                ].join(' ')}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabClick(tab.id)}
+                  className={[
+                    'h-10 px-4 rounded-lg text-sm font-bold border transition-colors inline-flex items-center gap-1.5',
+                    tabStatus === tab.id && statusSelect === 'ALL'
+                      ? 'bg-sidebar text-white border-sidebar'
+                      : 'bg-surface text-ink border-line hover:bg-slate-100',
+                  ].join(' ')}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 flex-1 justify-end min-w-[260px]">
@@ -248,24 +252,24 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-100 border-b border-line text-[13px] font-semibold text-ink">
-                <th className="py-2.5 px-3.5">No. PO &amp; Tanggal</th>
-                <th className="py-2.5 px-3.5">Pemasok</th>
-                <th className="py-2.5 px-3.5 text-right">Jumlah Barang</th>
-                <th className="py-2.5 px-3.5">Status</th>
-                <th className="py-2.5 px-3.5 text-right">Aksi</th>
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-sm font-semibold text-slate-600">
+                <th className="py-3 px-4">No. PO &amp; Tanggal</th>
+                <th className="py-3 px-4">Pemasok</th>
+                <th className="py-3 px-4 text-right">Jumlah Barang</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line text-sm">
+            <tbody className="divide-y divide-slate-200 text-sm">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-ink-muted font-semibold">
+                  <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                     Memuat daftar kulakan PO...
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-ink-muted font-semibold">
+                  <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                     Belum ada pesanan kulakan (PO) yang sesuai filter.
                   </td>
                 </tr>
@@ -274,41 +278,43 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
                   const canEdit =
                     po.status === 'MENUNGGU' && po.total_qty_diterima === 0;
                   return (
-                    <tr key={po.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 px-3.5 align-middle whitespace-nowrap">
-                        <div className="text-sm font-semibold text-ink tabular-nums">
+                    <tr key={po.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 align-middle whitespace-nowrap">
+                        <div className="text-[15px] font-semibold text-slate-900 tabular-nums">
                           {po.no_po}
                         </div>
-                        <div className="text-ink-muted">
+                        <div className="mt-0.5 text-sm font-medium text-slate-600">
                           {formatTanggalIndo(po.tanggal_pesan, { shortMonth: true })}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle">
-                        <div className="font-bold text-ink">
+                      <td className="py-3 px-4 align-middle">
+                        <div className="text-[15px] font-semibold text-slate-900">
                           {po.supplier?.nama || '—'}
                         </div>
-                        <div className="text-ink-muted">
+                        <div className="mt-0.5 text-xs text-slate-500">
                           {po.supplier?.no_hp || 'Tanpa nomor HP'}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle text-right tabular-nums">
-                        <div className="text-sm font-bold text-ink">
+                      <td className="py-3 px-4 align-middle text-right tabular-nums">
+                        <div className="text-sm font-semibold text-slate-800">
                           {po.jumlah_jenis} jenis ({formatDecimal(po.total_qty_dipesan)} unit)
                         </div>
-                        <div className="text-ink-muted">
+                        <div className="mt-0.5 text-xs text-slate-500">
                           Diterima: {formatDecimal(po.total_qty_diterima)} unit
                         </div>
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle">
+                      <td className="py-3 px-4 align-middle">
                         <Badge variant={getPoBadgeVariant(po.status)}>
                           {po.status_label}
                         </Badge>
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
+                      <td className="py-3 px-4 align-middle">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {po.status !== 'SELESAI' && (
                             <Button
                               variant="success"
+                              size="xs"
+                              leftIcon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
                               onClick={() => setReceivingPo(po)}
                             >
                               Terima Barang
@@ -317,6 +323,8 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
                           {canEdit && (
                             <Button
                               variant="outline"
+                              size="xs"
+                              leftIcon={<Pencil className="w-3.5 h-3.5" aria-hidden="true" />}
                               onClick={() => {
                                 setEditingPo(po);
                                 setActivePreselectId(null);
@@ -328,6 +336,8 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
                           )}
                           <Button
                             variant="outline-primary"
+                            size="xs"
+                            leftIcon={<FileText className="w-3.5 h-3.5" aria-hidden="true" />}
                             onClick={() => setDetailPo(po)}
                           >
                             Lihat Detail
@@ -343,14 +353,15 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
         </div>
 
         {pagination.total_pages > 1 && (
-          <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-line bg-slate-50">
-            <span className="text-sm font-medium text-ink-muted">
+          <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-slate-200 bg-slate-50/80">
+            <span className="text-xs text-slate-500">
               Halaman {pagination.page} dari {pagination.total_pages} (
               {pagination.total} PO)
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button
                 variant="outline"
+                size="xs"
                 disabled={pagination.page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -358,6 +369,7 @@ export const PurchasesTab: React.FC<PurchasesTabProps> = ({
               </Button>
               <Button
                 variant="outline"
+                size="xs"
                 disabled={pagination.page >= pagination.total_pages}
                 onClick={() =>
                   setPage((p) => Math.min(pagination.total_pages, p + 1))

@@ -61,15 +61,17 @@ export const SummaryStatCard: React.FC<SummaryStatCardProps> = ({
             : 'text-slate-600';
 
   return (
-    <Card accent={accent} className="p-4">
-      <div className={`text-[13px] font-semibold ${titleColorClass || defaultTitleColor}`}>
+    <Card accent={accent} className="p-4 h-full flex flex-col justify-start">
+      <div className={`text-sm font-medium ${titleColorClass || defaultTitleColor}`}>
         {title}
       </div>
-      <div className="mt-1 text-xl sm:text-2xl leading-tight font-bold text-ink tabular-nums">
+      <div className="mt-1 text-xl leading-tight font-bold text-ink tabular-nums">
         {value}
       </div>
       {subtitle && (
-        <div className="mt-0.5 text-xs text-ink-muted font-medium">{subtitle}</div>
+        <div className="mt-0.5 text-xs text-slate-500 font-normal">
+          {subtitle}
+        </div>
       )}
     </Card>
   );

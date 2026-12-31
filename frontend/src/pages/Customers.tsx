@@ -1,5 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import {
+  Pencil,
+  Phone,
+  Plus,
+  Receipt,
+  Search,
+  Store,
+  User,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
 import type {
   ApiResponse,
@@ -81,6 +91,7 @@ export const Customers: React.FC = () => {
   const [searchDraft, setSearchDraft] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusBonFilter, setStatusBonFilter] = useState('ALL');
+  const [tipeFilter, setTipeFilter] = useState<'ALL' | 'ECERAN' | 'RESELLER'>('ALL');
   const [isLoadingCust, setIsLoadingCust] = useState(true);
 
   // Riwayat cicilan
@@ -133,6 +144,7 @@ export const Customers: React.FC = () => {
       };
       if (searchQuery) params.search = searchQuery;
       if (statusBonFilter !== 'ALL') params.status_bon = statusBonFilter;
+      if (tipeFilter !== 'ALL') params.tipe_pelanggan = tipeFilter;
 
       const res = await api.get<ApiResponse<CustomersApiData>>('/customers', { params });
       const data = res.data.data;
@@ -146,7 +158,7 @@ export const Customers: React.FC = () => {
     } finally {
       setIsLoadingCust(false);
     }
-  }, [custPage, searchQuery, statusBonFilter]);
+  }, [custPage, searchQuery, statusBonFilter, tipeFilter]);
 
   const loadPayments = useCallback(async () => {
     setIsLoadingPay(true);
@@ -255,25 +267,27 @@ export const Customers: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('customers')}
               className={[
-                'h-10 px-4 rounded-lg text-sm font-semibold border transition-colors',
+                'h-10 px-4 rounded-lg text-sm font-semibold border transition-colors inline-flex items-center gap-1.5',
                 activeTab === 'customers'
                   ? 'bg-sidebar text-white border-sidebar'
                   : 'bg-surface text-ink border-line hover:bg-slate-100',
               ].join(' ')}
             >
-              Daftar Pelanggan
+              <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Daftar Pelanggan</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('payments')}
               className={[
-                'h-10 px-4 rounded-lg text-sm font-semibold border transition-colors',
+                'h-10 px-4 rounded-lg text-sm font-semibold border transition-colors inline-flex items-center gap-1.5',
                 activeTab === 'payments'
                   ? 'bg-sidebar text-white border-sidebar'
                   : 'bg-surface text-ink border-line hover:bg-slate-100',
               ].join(' ')}
             >
-              Riwayat Cicilan
+              <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Riwayat Cicilan</span>
             </button>
           </div>
 
@@ -311,6 +325,40 @@ export const Customers: React.FC = () => {
             )}
           </div>
         </div>
+
+        {activeTab === 'customers' && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+            {(
+              [
+                { key: 'ALL', label: 'Semua', icon: Users },
+                { key: 'ECERAN', label: 'Eceran', icon: User },
+                { key: 'RESELLER', label: 'Reseller', icon: Store },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.icon;
+              const isActive = tipeFilter === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => {
+                    setTipeFilter(opt.key);
+                    setCustPage(1);
+                  }}
+                  className={[
+                    'h-9 px-3.5 rounded-lg border text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5',
+                    isActive
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface text-ink border-line hover:border-primary',
+                  ].join(' ')}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </Card>
 
       {/* Isi Tab 1: Daftar Pelanggan */}
@@ -319,78 +367,91 @@ export const Customers: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-100 border-b border-line text-[13px] font-semibold text-ink">
-                  <th className="py-2.5 px-3.5">Pelanggan</th>
-                  <th className="py-2.5 px-3.5">Tipe</th>
-                  <th className="py-2.5 px-3.5 text-right">Sisa Bon</th>
-                  <th className="py-2.5 px-3.5">Jatuh Tempo</th>
-                  <th className="py-2.5 px-3.5 text-right">Aksi</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-sm font-semibold text-slate-600">
+                  <th className="py-3 px-4">Pelanggan</th>
+                  <th className="py-3 px-4">Tipe</th>
+                  <th className="py-3 px-4 text-right">Sisa Bon</th>
+                  <th className="py-3 px-4">Jatuh Tempo</th>
+                  <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line text-sm">
+              <tbody className="divide-y divide-slate-200 text-sm">
                 {isLoadingCust ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-ink-muted font-semibold">
+                    <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                       Memuat daftar pelanggan...
                     </td>
                   </tr>
                 ) : customers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-ink-muted font-semibold">
+                    <td colSpan={5} className="py-10 text-center text-slate-500 font-medium">
                       Belum ada pelanggan yang cocok dengan filter ini.
                     </td>
                   </tr>
                 ) : (
                   customers.map((cust) => (
-                    <tr key={cust.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 px-3.5 align-middle">
-                        <div className="text-sm font-semibold text-ink">{cust.nama}</div>
-                        <div className="text-sm text-ink-muted tabular-nums">
-                          {cust.no_hp || 'Nomor HP belum diisi'}
-                          {cust.alamat ? ` · ${cust.alamat}` : ''}
+                    <tr key={cust.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 align-middle">
+                        <div className="text-[13.5px] font-medium text-slate-800">{cust.nama}</div>
+                        <div className="mt-0.5 text-xs text-slate-500 tabular-nums inline-flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                          <span>
+                            {cust.no_hp || 'Nomor HP belum diisi'}
+                            {cust.alamat ? ` · ${cust.alamat}` : ''}
+                          </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle">
+                      <td className="py-3 px-4 align-middle">
                         <Badge
                           variant={
                             cust.jenis_pelanggan === 'RESELLER' ? 'primary' : 'neutral'
                           }
+                          className="inline-flex items-center gap-1"
                         >
-                          {cust.jenis_pelanggan === 'RESELLER' ? 'Reseller' : 'Eceran'}
+                          {cust.jenis_pelanggan === 'RESELLER' ? (
+                            <Store className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                          <span>
+                            {cust.jenis_pelanggan === 'RESELLER' ? 'Reseller' : 'Eceran'}
+                          </span>
                         </Badge>
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle text-right tabular-nums">
+                      <td className="py-3 px-4 align-middle text-right tabular-nums">
                         <div
                           className={[
-                            'text-sm font-bold',
-                            cust.sisa_bon > 0 ? 'text-warning' : 'text-ink',
+                            'text-sm font-semibold',
+                            cust.sisa_bon > 0 ? 'text-warning' : 'text-slate-800',
                           ].join(' ')}
                         >
                           {formatRupiah(cust.sisa_bon)}
                         </div>
                         {cust.jumlah_nota_tempo > 0 && (
-                          <div className="text-sm text-ink-muted">
+                          <div className="mt-0.5 text-xs text-slate-500">
                             {cust.jumlah_nota_tempo} nota tempo
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle">
+                      <td className="py-3 px-4 align-middle">
                         <Badge variant={getDueBadgeVariant(cust.status_bon)}>
                           {cust.label_bon}
                         </Badge>
                         {cust.jatuh_tempo_terdekat && (
-                          <div className="mt-1 text-sm text-ink-muted">
+                          <div className="mt-0.5 text-xs text-slate-500">
                             {formatTanggalIndo(cust.jatuh_tempo_terdekat, {
                               shortMonth: true,
                             })}
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3.5 align-middle">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
+                      <td className="py-3 px-4 align-middle">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {cust.sisa_bon > 0 && (
                             <Button
                               variant="success"
+                              size="xs"
+                              leftIcon={<Wallet className="w-3.5 h-3.5" aria-hidden="true" />}
                               onClick={() => setPayingCustomer(cust)}
                             >
                               Terima Cicilan
@@ -398,12 +459,16 @@ export const Customers: React.FC = () => {
                           )}
                           <Button
                             variant="outline-primary"
+                            size="xs"
+                            leftIcon={<Receipt className="w-3.5 h-3.5" aria-hidden="true" />}
                             onClick={() => void handleOpenDetail(cust)}
                           >
                             Lihat Detail
                           </Button>
                           <Button
                             variant="outline"
+                            size="xs"
+                            leftIcon={<Pencil className="w-3.5 h-3.5" aria-hidden="true" />}
                             onClick={() => {
                               setEditingCustomer(cust);
                               setIsFormOpen(true);
@@ -421,14 +486,15 @@ export const Customers: React.FC = () => {
           </div>
 
           {custPagination.total_pages > 1 && (
-            <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-line bg-slate-50">
-              <span className="text-sm font-medium text-ink-muted">
+            <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-slate-200 bg-slate-50/80">
+              <span className="text-xs text-slate-500">
                 Halaman {custPagination.page} dari {custPagination.total_pages} (
                 {custPagination.total} pelanggan)
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
+                  size="xs"
                   disabled={custPagination.page <= 1}
                   onClick={() => setCustPage((p) => Math.max(1, p - 1))}
                 >
@@ -436,6 +502,7 @@ export const Customers: React.FC = () => {
                 </Button>
                 <Button
                   variant="outline"
+                  size="xs"
                   disabled={custPagination.page >= custPagination.total_pages}
                   onClick={() =>
                     setCustPage((p) => Math.min(custPagination.total_pages, p + 1))
@@ -455,25 +522,25 @@ export const Customers: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-100 border-b border-line text-[13px] font-semibold text-ink">
-                  <th className="py-2.5 px-3.5">Tanggal</th>
-                  <th className="py-2.5 px-3.5">Pelanggan &amp; Nota</th>
-                  <th className="py-2.5 px-3.5">Metode</th>
-                  <th className="py-2.5 px-3.5 text-right">Jumlah Bayar</th>
-                  <th className="py-2.5 px-3.5 text-right">Sisa Nota</th>
-                  <th className="py-2.5 px-3.5 text-right">Bukti</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-sm font-semibold text-slate-600">
+                  <th className="py-3 px-4">Tanggal</th>
+                  <th className="py-3 px-4">Pelanggan &amp; Nota</th>
+                  <th className="py-3 px-4">Metode</th>
+                  <th className="py-3 px-4 text-right">Jumlah Bayar</th>
+                  <th className="py-3 px-4 text-right">Sisa Nota</th>
+                  <th className="py-3 px-4 text-right">Bukti</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line text-sm">
+              <tbody className="divide-y divide-slate-200 text-sm">
                 {isLoadingPay ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-ink-muted font-semibold">
+                    <td colSpan={6} className="py-10 text-center text-slate-500 font-medium">
                       Memuat riwayat cicilan...
                     </td>
                   </tr>
                 ) : payments.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-ink-muted font-semibold">
+                    <td colSpan={6} className="py-10 text-center text-slate-500 font-medium">
                       Belum ada riwayat pembayaran cicilan.
                     </td>
                   </tr>
@@ -481,23 +548,23 @@ export const Customers: React.FC = () => {
                   payments.map((dp) => {
                     const proofUrl = resolveUploadUrl(dp.bukti_bayar_url);
                     return (
-                      <tr key={dp.id} className="hover:bg-slate-50">
-                        <td className="py-2.5 px-3.5 align-middle whitespace-nowrap">
+                      <tr key={dp.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-4 align-middle whitespace-nowrap text-[13.5px] text-slate-700 tabular-nums">
                           {formatTanggalIndo(dp.tanggal_bayar, {
                             shortMonth: true,
                             withTime: true,
                           })}
                         </td>
-                        <td className="py-2.5 px-3.5 align-middle">
-                          <div className="font-bold text-ink">
+                        <td className="py-3 px-4 align-middle">
+                          <div className="text-[13.5px] font-medium text-slate-800">
                             {dp.customer?.nama || 'Pelanggan Umum'}
                           </div>
-                          <div className="text-ink-muted tabular-nums">
+                          <div className="mt-0.5 text-xs text-slate-500 tabular-nums">
                             {dp.no_nota || '—'}
                             {dp.dicatat_oleh ? ` · Dicatat: ${dp.dicatat_oleh}` : ''}
                           </div>
                         </td>
-                        <td className="py-2.5 px-3.5 align-middle">
+                        <td className="py-3 px-4 align-middle">
                           <Badge
                             variant={
                               dp.metode_bayar === 'TUNAI' ? 'success' : 'primary'
@@ -506,29 +573,30 @@ export const Customers: React.FC = () => {
                             {formatPaymentMethodLabel(dp.metode_bayar)}
                           </Badge>
                         </td>
-                        <td className="py-2.5 px-3.5 align-middle text-right font-extrabold text-success tabular-nums">
+                        <td className="py-3 px-4 align-middle text-right text-sm font-semibold text-success tabular-nums">
                           {formatRupiah(dp.jumlah_bayar)}
                         </td>
-                        <td className="py-2.5 px-3.5 align-middle text-right tabular-nums">
-                          <div className="font-bold text-ink">
+                        <td className="py-3 px-4 align-middle text-right tabular-nums">
+                          <div className="text-sm font-semibold text-slate-800">
                             {formatRupiah(dp.sisa_tagihan_nota ?? 0)}
                           </div>
                           {dp.status_nota === 'LUNAS' && (
-                            <span className="text-sm font-bold text-success">
+                            <span className="mt-0.5 block text-xs font-medium text-success">
                               Lunas
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3.5 align-middle text-right">
+                        <td className="py-3 px-4 align-middle text-right">
                           {proofUrl ? (
                             <Button
                               variant="outline-primary"
+                              size="xs"
                               onClick={() => setProofPreviewUrl(proofUrl)}
                             >
                               Lihat Bukti
                             </Button>
                           ) : (
-                            <span className="text-ink-muted">Tidak ada</span>
+                            <span className="text-xs text-slate-500">Tidak ada</span>
                           )}
                         </td>
                       </tr>
@@ -540,14 +608,15 @@ export const Customers: React.FC = () => {
           </div>
 
           {payPagination.total_pages > 1 && (
-            <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-line bg-slate-50">
-              <span className="text-sm font-medium text-ink-muted">
+            <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-slate-200 bg-slate-50/80">
+              <span className="text-xs text-slate-500">
                 Halaman {payPagination.page} dari {payPagination.total_pages} (
                 {payPagination.total} cicilan)
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
+                  size="xs"
                   disabled={payPagination.page <= 1}
                   onClick={() => setPayPage((p) => Math.max(1, p - 1))}
                 >
@@ -555,6 +624,7 @@ export const Customers: React.FC = () => {
                 </Button>
                 <Button
                   variant="outline"
+                  size="xs"
                   disabled={payPagination.page >= payPagination.total_pages}
                   onClick={() =>
                     setPayPage((p) => Math.min(payPagination.total_pages, p + 1))
@@ -609,14 +679,22 @@ export const Customers: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-canvas border border-line rounded-xl p-4 text-sm">
               <div>
                 <div className="text-ink-muted font-medium">Nomor HP / WhatsApp</div>
-                <div className="font-bold text-ink tabular-nums">
-                  {detailCustomer.no_hp || '—'}
+                <div className="font-bold text-ink tabular-nums inline-flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+                  <span>{detailCustomer.no_hp || '—'}</span>
                 </div>
               </div>
               <div>
                 <div className="text-ink-muted font-medium">Tipe Pelanggan</div>
-                <div className="font-bold text-ink">
-                  {detailCustomer.jenis_pelanggan === 'RESELLER' ? 'Reseller' : 'Eceran'}
+                <div className="font-bold text-ink inline-flex items-center gap-1.5">
+                  {detailCustomer.jenis_pelanggan === 'RESELLER' ? (
+                    <Store className="w-3.5 h-3.5 shrink-0 text-primary" aria-hidden="true" />
+                  ) : (
+                    <User className="w-3.5 h-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+                  )}
+                  <span>
+                    {detailCustomer.jenis_pelanggan === 'RESELLER' ? 'Reseller' : 'Eceran'}
+                  </span>
                 </div>
               </div>
               <div className="sm:col-span-2">
